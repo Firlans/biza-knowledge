@@ -68,6 +68,23 @@ getDetailGridsByKey: function (detailKey) {
 - Do not update repeat/detail data by `this.form.get(detailKey).setValue(...)`.
 - Do not depend on `grid.datasource.controls`, `grid.datasource.dataSubject`, or `removeAt` for form-owned custom row actions.
 
+## Conditional Grid Visibility
+
+An approval form can render a second empty table even when the review grid's
+`expressions.hide` evaluates to true. Inspect the grid host and its computed
+display. A utility such as Bootstrap's `d-block` uses `!important` and can
+override a hidden attribute or an inline display rule used by Formly.
+
+Keep the visibility expression on the field. Style grid borders, colors, and
+overflow without forcing display on the host. If visible grids need block
+display, use a normal rule scoped to visible hosts, such as
+`.endo-it-grid:not([hidden]) { display: block; }`. A normal rule also leaves
+Formly's inline `display: none` in effect.
+
+Test the computed display with the utility stylesheet present. Verify that
+approval shows the editable grid and that view mode can still show the saved
+review grid. [Grid lifecycle and visibility regression](<../../Endo Medika/test/itemTransferRequestForm.test.js>)
+
 ## Related Files And Patterns
 
 - `.agents/references/patterns.md` Section 10: Detail Grid Pattern.

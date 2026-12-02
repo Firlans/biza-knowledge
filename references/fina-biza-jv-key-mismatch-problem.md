@@ -1,6 +1,7 @@
 # FINA Biz-A JV Key Mismatch Problem
 
-Use this reference when a JV-backed Biz-A module loads, opens, approves, or edits FINA journal voucher data and an error mentions `JV.ID`, `JV.JVID`, `jvid_fina`, or `Column unknown JV.ID`.
+Use this reference when a JV-backed Biz-A module loads, opens, approves, edits,
+or posts a FINA journal voucher and the issue involves its ID, type, or number.
 
 ## Problem Signal
 
@@ -84,6 +85,29 @@ the results, fall back to the displayed reference or previous position.
 Test the return route with two result rows that share the displayed number
 and have different posting IDs. See the [Spiritia report](../../Spiritia/v2/reportHistory.js)
 and [regression test](../../Spiritia/v2/tests/reportHistoryDrillDown.test.js).
+
+## Duplicate voucher number during FINA posting
+
+When FINA returns `Voucher No. '...' already exist` after an empty duplicate
+lookup, read the stored FINA header by exact voucher number. In Spiritia,
+`TdmJV` posts with payload `transType: 'GLJV'` and FINA stores the journal
+as `SOURCE = 'GL'` and `TRANSTYPE = 'JV'`. The duplicate lookup filters by
+`JV.JVNUMBER` and the stored type `JV`.
+
+When FINA reports a duplicate after the first lookup, read the exact number
+again. Before linking an existing journal, verify its source, type, number,
+date, and detail against the pending payload. Resolve the Biz-A row by exact
+voucher number and check its ID against the pending record. A read-only check
+on Spiritia found two local rows with distinct voucher numbers and the same
+`JVID_FINA`, so recovery needs both the FINA journal and the local voucher
+identity.
+
+Test a duplicate response after an empty first lookup, successful recovery
+for the matching journal, and rejection when the Biz-A row belongs to
+another record. The lookup and ownership checks were verified against the
+local API. [FINA query](../../Spiritia/v2/lib_qry.js) ·
+[Posting flow](../../Spiritia/v2/lib_cashAdvance.js) ·
+[Regression tests](../../Spiritia/v2/tests/cashAdvance.test.js).
 
 ## What To Avoid
 

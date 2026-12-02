@@ -43,6 +43,18 @@ SET TERM ; ^
 
 Only create `<TABLE>_AI` when there is actual after-insert work to do. Do not create empty triggers.
 
+## Range checks with nullable dates
+
+When adding an optional end date to a schedule table, use the effective end
+date in each comparison if existing records use the start date for both ends.
+For example, compare `COALESCE(END_DATE, START_DATE)` to `START_DATE`.
+Firebird accepts a `CHECK` condition that evaluates to `UNKNOWN`. Comparing a
+nullable end date directly in an `OR` branch can therefore admit an invalid
+same-day time range. On an empty database and an upgraded database, test a
+legacy row with a null end date, a valid overnight schedule, an end date
+before the start date, and reversed times on the same date. See the
+[Spiritia maintenance schema](../../Spiritia/v2/sql/6919-maintenance-notification.sql).
+
 ## Implementation Checklist
 
 - Use `ID` as the table primary key column.

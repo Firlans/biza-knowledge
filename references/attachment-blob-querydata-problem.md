@@ -137,18 +137,29 @@ See the [Spiritia save flow](../../Spiritia/v2/lib_documentBank.js) and
 
 ## Picker and preview with a separate attachment grid
 
-- Subscribe to the native `attachments` control's `valueChanges` in its field
-  hook. If the detail grid owns both pending and saved rows, move valid entries
-  from `uploads` into that grid and clear the picker value once. Test selection
-  twice in a row and mixed valid and invalid files. Stage the files until the
-  user clicks Save.
+- When the target runtime registers the `attachments` type, subscribe to its
+  `valueChanges` in the field hook. If the detail grid owns both pending and
+  saved rows, move valid entries from `uploads` into that grid and clear the
+  picker value once.
+- If a form or dialog reports `[Formly Error] The type "attachments" could not
+  be found`, check the runtime field registration. A registered Formly
+  `button` can open a browser `input type="file"` with `multiple`. Open it
+  synchronously from the click handler and pass the selected `File` objects to
+  the existing validation and save flow from the input's `change` event.
+- For either picker, verify selecting several files at once, selecting again,
+  canceling, and validating mixed file types in the browser. Keep the file
+  selection in the draft when the form has a separate Save action. For a batch
+  with partial success, retry pending links with the same files and IDs when
+  the save flow supports it.
 - For preview in a new tab, open the tab during the Preview click and then
   fetch a saved file. Render the resulting Blob in the new tab. A delayed
   response should replace the loading state with the image, PDF, or an error.
   Keep the Download handler separate and verify in a browser that Preview
   displays the bytes without starting a download.
 
-See the [Spiritia attachment picker](../../Spiritia/v2/documentBankForm.js).
+See the [browser picker helper](../../Spiritia/v2/lib_spiritiaPage.js), the
+[document form](../../Spiritia/v2/documentBankForm.js), and the
+[payroll attachment dialog](../../Spiritia/v2/lib_employeePayDialogs.js).
 
 ## Related Files And Patterns
 

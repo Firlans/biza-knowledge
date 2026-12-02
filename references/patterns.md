@@ -353,6 +353,17 @@ getLastRecord: function () {
 }
 ```
 
+Untuk urutan jadwal berdasarkan waktu mulai, tetapkan urutan naik berdasarkan
+tanggal mulai dan jam mulai di library query bersama. Gunakan ID sebagai
+penentu urutan saat waktu mulai sama. `order[].column` mengikuti posisi kolom
+yang dipilih mulai dari 1. Home dan daftar admin dapat memakai hasil kueri
+dalam urutan yang sama dengan filter status masing-masing. Uji data yang
+berbeda tanggal, berbeda jam pada tanggal yang sama, dan memiliki waktu
+mulai yang sama. Saat kebutuhan menyebut "paling cepat dimulai", periksa
+urutan tanggal dan jam mulai pada fixture yang juga berisi jadwal lama.
+Lihat [kueri maintenance Spiritia](../../Spiritia/v2/lib_maintenanceNotice.js)
+dan [tesnya](../../Spiritia/v2/tests/employeeMaintenance.test.js).
+
 ### Query One-to-Many (Master-Detail)
 
 Pattern untuk query master beserta detail-nya dalam satu call:

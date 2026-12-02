@@ -61,6 +61,22 @@ Edit fields use `OldValue` and `NewValue`.
 </ITEM>
 ```
 
+## Item fields stored in EXTENDED
+
+Load the extended row GUID and its custom field values through
+`ITEM.EXTENDEDID` in both the single-item and batch queries. Keep the
+loaded values in the row snapshot for the edit diff. In BERCA Master Item,
+Binloc is text mapped to `EXTENDED.CUSTOMFIELD11`, which preserves rack
+codes with leading zeroes.
+
+Build a separate `EXTENDED` transaction of type `EXMAS` when an extended
+field changes, including edits where only the extended field changes.
+Use the existing extended GUID for an edit. When creating the extended row,
+link its new GUID from the `ITEM` transaction and count both transactions
+in `AUDITXML`. For text fields, emit an explicit empty `NewValue` when
+the user clears a saved value. Check that an unchanged value and an omitted
+input each leave that field out of the edit XML.
+
 ## Implementation Checklist
 
 - In `lib_qry`, select `ITEM.GUID` as `item_guid` for both single-item lookup and batch item lookup.
@@ -69,7 +85,12 @@ Edit fields use `OldValue` and `NewValue`.
 - When appending a row from FINA lookup, assign both current display fields and `old_data`.
 - When merging loaded Biz-A detail rows with FINA data, assign `old_data` from the FINA values at that moment.
 - Use property-existence checks for `categoryid` before fallback, so an explicit FINA `null` is preserved as old value `0`.
-- When save succeeds, mark the row as FINA-backed and refresh `old_data` to the saved values, so a retry or later edit compares against the latest known FINA state.
+- After each successful FINA row response, mark that row as FINA-backed and
+  refresh its GUIDs and `old_data` before sending the next row. In a
+  sequential batch, a later failure can prevent the final result from
+  emitting. Test a manual retry after the first row succeeds and the
+  second fails. The first row should use Edit with its saved GUID and omit
+  the field diff if the value has stayed the same.
 - Build insert FML from current values with `Value`.
 - Build edit FML by comparing `old_data` to current values and only emit changed fields with `OldValue` and `NewValue`.
 - For category sync in `BERCA/itemForm.js`, the expected field name is `CategorId`.
@@ -81,4 +102,5 @@ Edit fields use `OldValue` and `NewValue`.
 
 - Example module: `BERCA/itemForm.js`.
 - Query helper pattern: `BERCA/lib_qry.js`.
+- [BERCA item FML payload and partial failure tests](../../BERCA/test/itemForm.test.js).
 - General form save flow: `.agents/references/form-rules.md`.
