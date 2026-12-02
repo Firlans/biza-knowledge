@@ -22,10 +22,16 @@ Edit materi di sini. Jalankan dari root proyek:
 python .agents/scripts/sync-native.py
 ```
 
-`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`,
+`CLAUDE.md`, `.github/copilot-instructions.md`,
 `.github/instructions/`, `.github/agents/`, dan `.claude/commands/` hanya
 berisi pengarah dan metadata yang diperlukan aplikasi. Skill aktif berada di
 `.agents/skills/`; salinan skill global dan `.github/skills/` telah digabungkan.
+
+`AGENTS.md` di root repo memuat panduan platform Biz-A yang dibagikan melalui
+SVN. Untuk aturan Codex pribadi, gunakan `AGENTS.md` di direktori Codex pengguna
+(`%USERPROFILE%\.codex` secara default) dan batasi instruksinya ke checkout ini.
+Arahkan Codex ke `.agents/instructions/project.md` dan
+`.agents/instructions/context7.md` dari root checkout.
 
 Codex memerlukan `.codex/config.toml` dan `.codex/rules/default.rules`.
 Script menghubungkannya ke sumber di sini memakai hard link NTFS, sehingga

@@ -52,11 +52,6 @@ def link_file(source_relative, target_relative):
 
 
 def main():
-    write("AGENTS.md", "# Instruksi AI proyek\n\n"
-          "Baca dan ikuti [.agents/instructions/project.md](.agents/instructions/project.md) "
-          "sebelum mengerjakan proyek ini.\n"
-          "Untuk dokumentasi library/API/CLI, baca dan ikuti "
-          "[aturan Context7](.agents/instructions/context7.md).\n")
     write("CLAUDE.md", "@.agents/instructions/project.md\n@.agents/instructions/context7.md\n")
     write(".github/copilot-instructions.md", "# Instruksi AI proyek\n\n"
           "Baca dan ikuti `.agents/instructions/project.md` serta "
