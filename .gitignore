@@ -1,3 +1,10 @@
 config/private/
 __pycache__/
 docs/*
+codex/*
+*.tmTheme
+*.css
+config/themes/*
+plans/*
+scripts/install-codex-theme.py
+scripts/install-sidebar-font.py
