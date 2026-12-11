@@ -1,6 +1,6 @@
 # Detail Grid FINA Extended Field Problem
 
-Use this reference when adding, loading, saving, or debugging a Biz-A `detail-grid` field backed by FINA `EXTENDED.CUSTOMFIELD*` data.
+Use this reference when adding, loading, saving, or debugging a Biz-A `detail-grid` field backed by FINA `EXTENDED.CUSTOMFIELD*` data or values from linked document lines.
 
 ## Problem Signal
 
@@ -37,6 +37,24 @@ Trace the field from the real FINA source first. If the source is `CUSTOMFIELD7`
 ```
 
 Keep display-only fields out of `watchKey`, `gridListener`, row amount formulas, header totals, and print HTML unless the requirement says otherwise.
+
+## Batch expiry on reopened sales invoices
+
+If Expired Date appears when selecting a DO but is blank when reopening an SI
+with a Batch No, compare the query columns for the two load paths. In Endo
+Medika, both grid mappers already read `itemreserved5`. The SI query used
+`ARINV.ARINVOICEID.USEDINSIID.ARINVDET` to read the linked DO line. Its column
+list included `ITEMRESERVED4` for Batch No and omitted `ITEMRESERVED5` for
+Expired Date. [Query](<../../Endo Medika/Trunk/lib_qry.js>)
+[Form](<../../Endo Medika/Trunk/SIForm.js>)
+
+Select the expiry from the same linked detail row as the batch number and
+map it to the grid key. For this case the regression checks that `getSIFina`
+requests `ARINV.ARINVOICEID.USEDINSIID.ARINVDET.ITEMRESERVED5` under the
+`itemreserved5` key. A separate form test checks that the mapper passes the
+date to the grid. On the target system, reopen an SI whose linked DO line has
+a saved expiry and compare the date to that line. [Query test](<../../Endo Medika/Trunk/test/lib_qry.test.js>)
+[Form test](<../../Endo Medika/Trunk/test/SIForm.test.js>)
 
 ## Implementation Checklist
 

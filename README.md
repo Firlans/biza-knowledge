@@ -9,7 +9,7 @@ Semua materi AI yang dipelihara pengguna berada di folder ini.
 | `references/` | Referensi aktif, indeks trigger, patterns, dan aturan TDD |
 | `docs/` | Manual, spesifikasi, dan dokumen pendukung yang sebelumnya di `.github/doc/` |
 | `agents/` | Definisi agent yang dipelihara |
-| `commands/` | Sumber command Claude |
+| `commands/` | Sumber command Claude dan perintah chat `close` untuk Codex |
 | `instructions/` | Instruksi proyek dan prosedur Context7 |
 | `config/` | Contoh konfigurasi MCP; konfigurasi asli di `private/` diabaikan Git |
 | `archive/claude-references/` | Versi referensi Claude yang berbeda dari referensi aktif |
@@ -26,6 +26,21 @@ python .agents/scripts/sync-native.py
 `.github/instructions/`, `.github/agents/`, dan `.claude/commands/` hanya
 berisi pengarah dan metadata yang diperlukan aplikasi. Skill aktif berada di
 `.agents/skills/`; salinan skill global dan `.github/skills/` telah digabungkan.
+
+Sinkronisasi command juga membangun ulang `CLAUDE.md` dan
+`.github/copilot-instructions.md`, yang dilacak SVN. Jalankan
+`svn diff -- CLAUDE.md .github/copilot-instructions.md` setelah sinkronisasi
+untuk memeriksa perubahan pada kedua pengarah itu.
+
+Untuk menjalankan [penutupan chat](commands/close.md), kirim `close` di Codex
+atau `/close` di Claude Code. Tambahkan `ringkasan saja` jika hanya perlu
+ringkasan dan pesan commit SVN.
+
+Generator menerbitkan file `commands/*.md` ke `.claude/commands/` untuk Claude
+Code. Di Codex, pemicu pesan teks ditetapkan di
+[`instructions/project.md`](instructions/project.md). Dukungan custom prompts
+`/prompts:<nama>` sudah dihapus dari Codex CLI yang dipakai proyek ini
+(0.166.0). [Perubahan Codex CLI](https://github.com/openai/codex/pull/16115)
 
 `AGENTS.md` di root repo memuat panduan platform Biz-A yang dibagikan melalui
 SVN. Untuk aturan Codex pribadi, gunakan `AGENTS.md` di direktori Codex pengguna

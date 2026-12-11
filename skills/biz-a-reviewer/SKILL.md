@@ -5,7 +5,7 @@ description: Review completed Biz-A work for verified, reusable lessons and docu
 
 # Biz-A Reviewer
 
-Use this workflow to document lessons from completed Biz-A work, including during `$close`.
+Use this workflow to document lessons from completed Biz-A work, including when running the [close command](../../commands/close.md).
 
 ## Workflow
 

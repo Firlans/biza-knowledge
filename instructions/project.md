@@ -23,6 +23,9 @@ berawalan `.agents/` dihitung dari root repository.
 - Untuk membaca task OpenProject (OP), termasuk task in progress, deskripsi,
   komentar, dan lampiran, gunakan `.agents/skills/openproject-read/SKILL.md`.
   Token dibaca secara internal dari `.env`; jangan mencetak isinya.
+- Saat pengguna mengirim `close` sebagai perintah chat Codex, jalankan
+  `.agents/commands/close.md`. Jika pengguna menambahkan opsi seperti
+  `close ringkasan saja`, terapkan opsi itu pada alur penutupan.
 - Tambahkan dan perbarui pengetahuan AI di `.agents/`. File di lokasi native
   aplikasi merupakan entrypoint, bukan tempat menambah aturan baru.
 - Setelah mengubah metadata agent/command atau konfigurasi native, jalankan
