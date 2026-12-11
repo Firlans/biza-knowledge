@@ -1,6 +1,6 @@
 # FINA Template Print Selection Problem
 
-Use this reference when a Biz-A form or list prints through FINA report templates with `previewTemplateFina`, especially when the user asks to select and remember a template, restrict template names, control paper size/orientation, or skip the Biz-A print preview.
+Use this reference when a Biz-A form or list prints through FINA report templates with `previewTemplateFina`, especially when the user asks to select and remember a template, restrict template names, control paper size and orientation, skip the Biz-A print preview, or diagnose pixelation.
 
 ## Problem Signal
 
@@ -45,6 +45,13 @@ Common secondary causes are:
 9. For the standard Biz-A preview, convert the binary response to image HTML and call `printService.print`.
 10. To skip the Biz-A Print/Close preview and require exact paper geometry, build a jsPDF document from the generated JPEG pages, load its Blob URL in a hidden iframe, and call the iframe's `print()`. Do not also call `doc.autoPrint()` or two print dialogs may be triggered.
 11. Keep the flow linear: save Biz-A -> save FINA -> generate report -> build/print PDF, with one final `subscribe()`.
+
+## Pixelated text and lines
+
+- Compare the JPEG page returned by FINA with the final PDF at the same printed size. Record the source pixel dimensions and the width occupied by the image on paper. Effective horizontal DPI is the source pixel width divided by the printed image width in inches. Use the source dimensions even when the app resamples the page.
+- JPEG quality, stroke weight, and source resolution are separate controls. Increasing `imageQuality` can reduce compression artifacts. Thickening or interpolating decoded pixels can change the appearance of edges. Fine detail depends on the original render. A PDF containing the JPEG or a derived PNG still contains a raster page.
+- Validate any adjustment on an actual FINA template at its intended paper size. A synthetic fixture can verify page decoding, dimensions, and PDF generation. It leaves real print legibility unverified.
+- For sharp text and lines at larger print scales, ask the platform team whether the renderer can supply vector PDF or a page rendered at a higher DPI. The [published page-print contract](../../_agent-guide/reference/LAYER2-FORM-RUNTIME.md#6-printserviceprintpages--pages-a-server-rendered) documents JPEG page input. Confirm the renderer capability and its published interface before changing the app request.
 
 ## Implementation Checklist
 

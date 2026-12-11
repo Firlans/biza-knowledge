@@ -161,6 +161,29 @@ See the [browser picker helper](../../Spiritia/v2/lib_spiritiaPage.js), the
 [document form](../../Spiritia/v2/documentBankForm.js), and the
 [payroll attachment dialog](../../Spiritia/v2/lib_employeePayDialogs.js).
 
+## Preview a complete Excel sheet
+
+If an `.xls` or `.xlsx` attachment preview stops at the first sheet or a fixed
+range, check the workbook read options, sheet selection, and table range.
+In Spiritia, `sheetRows` restricted the data available to later pages, and a
+fixed `A1:T50` range restricted the visible columns and rows.
+
+- Read the workbook without a row limit when the preview must cover every cell
+  in the used range. Use the selected worksheet's `!ref` to determine the row
+  and column bounds. Follow workbook visibility when listing sheets.
+- Paginate the table in both directions to bound the rendered DOM. Pass each
+  page's range to `sheet_to_json` and show the original row numbers and column
+  letters. Allow users to jump to a page and reset navigation on sheet change.
+- A blank sheet can still have an `!ref`. Check the returned rows and display
+  the empty state when the current range has no values. Insert values as text.
+- Verify with both `.xls` and `.xlsx` workbooks. Place a value past the initial
+  row and column ranges, test a sheet whose range starts away from `A1`, and
+  test an empty sheet. Exercise the same preview with newly selected and saved
+  attachments.
+
+See the [Spiritia workbook preview](../../Spiritia/v2/lib_documentBank.js) and
+[attachment preview regressions](../../Spiritia/v2/tests/documentBank.test.js).
+
 ## Related Files And Patterns
 
 - `form-rules.md` for form save-flow responsibilities.

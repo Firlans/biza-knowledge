@@ -14,6 +14,10 @@ berawalan `.agents/` dihitung dari root repository.
   Utamakan keterbacaan; jangan memadatkan logika atau konfigurasi ke satu baris.
 - Gunakan skill Biz-A yang sesuai dari `.agents/skills/`: create, debug,
   refactor, simplify, normalize, planner, reviewer, atau control-center.
+- Saat mengedit Biza Config, pertahankan versi dari commit terakhir atau
+  versi awal untuk paket baru. Naikkan versi setelah perubahan terkait
+  di-commit. Saat versi domain dinaikkan, samakan `metadata.version`
+  dengan versi pada source di `application.js`.
 - Untuk dokumentasi library, framework, SDK, API, CLI, atau cloud service,
   ikuti `.agents/instructions/context7.md`.
 - Untuk membaca task OpenProject (OP), termasuk task in progress, deskripsi,

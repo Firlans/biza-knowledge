@@ -53,6 +53,27 @@ Prefer `key` for one explicit column. Use `className` when the marker is the bus
 - Do not leave string literal expression keys like `props.columns[4].label`.
 - If column configs contain functions, do not use `structuredClone` on them.
 
+## Stored status disappears in an editable select column
+
+When the same column displays a stored workflow status and accepts actions on
+draft rows, its `select` options also supply the display labels. On BERCA BO
+Maintain, `Send` disappeared in a mixed grid because the configuration only
+contained draft actions. Keep one column and include the labels for statuses
+present in the loaded rows when configuring its options.
+
+Use the saved workflow state to guard editing. `beforeEdit` supplies `{row,
+col}`. `afterEdit` supplies the editor, so read `grid.currentRow()` and
+`grid.currentCol()` there. Resolve the column from the labeled columns and call
+`grid.isEditing.set(false)` for a locked row. If the editor offers a label
+reserved for display, restore the saved value and close the editor when that
+label is selected. Use `emitEvent: false` for a write to the same watched key.
+The save path should independently enforce the stored row's workflow state.
+
+Check a grid with a locked `Send` above an editable `Fax`, plus an xStock save
+that reloads as `Send`. The BERCA tests cover the option configuration and both
+edit events. [Form](../../BERCA/boMaintainForm.js)
+[Tests](../../BERCA/test/boMaintainForm.test.js)
+
 ## Related Files And Patterns
 
 - `.agents/references/detail-grid-manual-action-buttons-problem.md` for manual Add/Delete and `Action` columns.

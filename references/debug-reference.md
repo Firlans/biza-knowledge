@@ -48,6 +48,11 @@ Daftar masalah umum dan strategi debugging untuk module Biz-A.
 - **Gejala**: Error `NG01000` di console, repeat section tidak render, data ada di model tapi tidak tampil.
 - **Solusi**: Jangan `setValue()` pada repeat field — isi via `this.model.repeat_field = arrayData`. Lihat detail lengkap di `error-reference.md`.
 
+### 12. `this.filter is not a function` saat membuka dialog
+- **Penyebab**: Helper browser Biz-A hanya menerima operator yang disediakan runtime. Fixture Jest dengan spread seluruh RxJS bisa menutupi operator yang tidak tersedia pada `this`.
+- **Solusi**: Untuk `afterClosed()` yang diteruskan ke `concatMap`, cek `result == null` di dalam callback dan kembalikan `this.of()` saat batal. Lanjutkan validasi dan simpan hanya jika ada hasil dialog.
+- **Verifikasi**: Jalankan fixture tanpa `app.filter` dan uji Simpan serta Batal. Batal tidak boleh memanggil penyimpanan atau mengubah pilihan.
+
 ## Strategi Debugging
 
 1. **Cek payload**: Log payload sebelum `sendModel`/`json2fina` — pastikan shape dan value benar.

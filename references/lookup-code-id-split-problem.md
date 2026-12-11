@@ -114,6 +114,24 @@ WHERE RDB$RELATION_NAME = 'BRANCH'
 - For document numbers, print headers, and display labels, use `branch_brc` loaded from `branch.code`, not `branch_id`.
 - Update any code paths that assumed `branch_id` was a string code.
 
+## Verify a partially applied migration before adding new foreign keys
+
+Inspect `BRANCH.ID` in `RDB$RELATION_FIELDS` and `RDB$FIELDS`, then verify the
+primary key and its columns in `RDB$RELATION_CONSTRAINTS` and
+`RDB$INDEX_SEGMENTS`. Check populated IDs, coverage of legacy `CODE` values in
+the saved mapping, and unmapped child references. In the BERCA case the
+integer column already existed, while the ID backfill and primary key were
+still missing. The saved mapping covered the original branch codes and child
+references, so the diagnostic continuation reused the assigned IDs.
+
+For a downstream feature that requires integer branch keys, validate the
+integer type, primary key, and feature prerequisites before issuing table DDL.
+If a minimal `CREATE TABLE` also fails or Firebird reports a required NULL
+value in a system metadata field, diagnose the database separately on a copy.
+A restore with validity checks disabled can support diagnosis. Require a
+normal restore and integrity validation before treating a recovered file as
+ready for deployment. [Interbranch Sales migration](<../../BERCA/sql/07 DECEMBER 2026 tasks 5514 6970 interbranch sales.sql>)
+
 ## What To Avoid
 
 - Do not use `branch_id` as a fallback for document code after the migration; it is now an integer.

@@ -2,6 +2,8 @@
 
 Gunakan saat membuat atau memeriksa App Config, `APPLICATION_CONFIG`,
 `DOMAIN_CONFIG`, menu domain, dan hubungan script dengan konfigurasi UI.
+Aturan platform mengikuti [AGENTS.md](../../AGENTS.md) dan
+[panduan struktur aplikasi](../../_agent-guide/01-app-structure.md).
 
 ## 1. Metadata wajib disertakan
 
@@ -52,13 +54,13 @@ Pada upload config melalui CLI lokal, nama dan versi record berasal dari
 `metadata.name` dan `metadata.version` pada masing-masing file domain.
 
 ```javascript
-// Metadata konfigurasi domain yang diunggah.
+/* Metadata domain. */
 metadata: {
     name: 'Master Data Procurement',
     version: '1.0.0',
 },
 
-// Registrasi pada application.js.
+/* Registrasi aplikasi. */
 domains: {
     masterdata: {
         source: 'Master Data Procurement@1.0.0',
@@ -111,7 +113,7 @@ Telusuri hubungan berikut sesuai entry point yang benar-benar dibuka:
    library `procurement` dapat berbeda dari alias domain config `masterdata`.
    Periksa bahwa paket library sudah ditambahkan ke Biz-A target. File library
    yang ada lokal dan upload config saja tidak membuktikan library sudah
-   tersedia di server; lihat kasus dan perintah pada bagian 5.
+   tersedia di server. Bagian 5 memuat contoh diagnosis pemuatan library.
 8. **Efek runtime:** periksa perubahan model/form, query, respons, navigasi, atau
    notifikasi yang dilakukan handler pada jalur yang sedang dianalisis.
 
@@ -142,6 +144,40 @@ Laporkan level pemeriksaan secara terpisah. Pemeriksaan lokal tidak memastikan
 bahwa config/library versi yang sama sudah diunggah, schema database tersedia,
 atau eksekusi browser/server berhasil.
 
+### Publish sukses tetapi menu hanya menampilkan Home
+
+1. Buka record `APPLICATION_CONFIG` dengan versi yang dipublish. Periksa
+   `navigation.menus` dan source domain. Gunakan editor Domain Config untuk
+   file yang mendeklarasikan `model` dan `ui`. Status
+   `APPLICATION_CONFIG__PUBLISH_STATUS` merekam hasil publish.
+2. Evaluasi kedua file config sebagai getter native `get = function () { ... }`
+   di lingkungan tanpa CommonJS. Pada CLI `2.3.81-15528`, menambahkan
+   `module.exports = get;` membuat `parseConfigData` mengembalikan `null`.
+   Preview menghasilkan Home saja, sementara parser schema masih bisa
+   membaca object Domain Config. Gunakan file getter native untuk publish.
+   Tes Node dapat membaca getter melalui konteks `node:vm` yang kosong.
+3. Periksa menu dan template yang dihasilkan. Jika `./main` menunjuk ke
+   `main`, cocokkan dengan `ui.entryPoints.main` dan `structureRef`, seperti
+   pada [config Insight](../../insightconfig/insightConfig.js). Untuk
+   konfirmasi pengiriman, cocokkan waktu status `SUCCESS` dengan log
+   upload. `SUCCESS` mencatat penyelesaian publish di server.
+4. Buka list tujuan dengan akun yang sama, lalu cek visibilitas menu. Jika
+   list terbuka dan menu hilang, periksa role pada grup atau submenu dan
+   mapping User Group. Jika template gagal ditemukan, periksa database dan
+   aplikasi yang dimuat sesi browser. Lihat aturan visibilitas menu di
+   [panduan screen v2](../../_agent-guide/reference/V2-SCREEN-AUTHORING.md#39-who-sees-a-record).
+
+### Menu classic dipindahkan ke App Config
+
+Periksa setiap `link` terhadap entry point domain yang terdaftar. Pada uji
+Missi Idea dengan CLI `2.3.81-15528`, validator melaporkan `ENTRY_POINT_UNKNOWN`
+untuk tautan classic, termasuk percobaan dengan prefiks nama paket classic.
+Publisher juga membentuk Home bawaan `./main`. Di browser, varian
+`externalUrl` membuka tab baru. Jika perilaku yang diminta adalah tab yang
+sama, pastikan rute internal didukung dan targetnya dapat dibuka melalui
+konfigurasi yang dipublikasikan. Catat hasil validator jika permintaan hanya
+mencakup pemindahan isi file. [Struktur aplikasi](../../_agent-guide/01-app-structure.md)
+
 ## 5. Penyebab error FRS/procurement: library belum ditambahkan
 
 Pada rekaman percobaan, menu tampil dan pembukaan halaman menampilkan:
@@ -152,24 +188,11 @@ Cannot read properties of undefined (reading 'id')
 
 **Status: penyebab dikonfirmasi pengguna. Library belum ditambahkan ke Biz-A.**
 
-Penambahan library dilakukan menggunakan perintah yang disampaikan pengguna:
-
-```powershell
-biza add -s https://server.biz-a.id --sub frs
-```
-
-Jalankan dari folder paket library yang akan ditambahkan, misalnya `procurement/`
-untuk handler `procurement.masterDataLib.*`. CLI menggunakan working directory
-sebagai sumber file jika direktori lain tidak diberikan. Mengunggah folder
-config seperti `procurementconfig/` atau `FRS/` tidak menggantikan upload paket
-library yang dirujuk handler.
-
-Untuk target lain, gunakan server dan subdomain yang sesuai dengan penugasan;
-`https://server.biz-a.id` dan `frs` adalah parameter kasus ini, bukan default
-universal. Setelah menambahkan library, periksa hasil command dan uji ulang
-halaman yang sebelumnya gagal untuk memverifikasi eksekusi handler di target.
-Pencatatan perintah pada dokumentasi bukan instruksi untuk menjalankan upload
-saat pengguna hanya meminta pembaruan skill.
+Paket `procurement/` memuat library untuk handler `procurement.masterDataLib.*`.
+App Config dan library disiapkan dari folder masing-masing. Jika pengguna
+meminta deploy ke company test, gunakan parameter target lengkap, unggah paket
+library lebih dahulu, lalu verifikasi halaman yang sebelumnya gagal.
+[Panduan deploy](../../_agent-guide/08-deploy-with-biza.md)
 
 Ketidakcocokan source dan referensi entity yang tidak dideklarasikan tetap
 merupakan temuan konfigurasi terpisah, bukan penyebab error kasus ini yang
@@ -180,20 +203,13 @@ Konfirmasi penyebab pada bagian ini berasal dari pengguna; agent tidak
 menjalankan upload atau uji server ulang saat memperbarui dokumentasi. Jangan
 menganggap setiap error `reading 'id'` pasti memiliki penyebab yang sama.
 
-## Lokasi kode untuk verifikasi kontrak
+## Referensi verifikasi
 
-- `node_modules/biz-a-cli/bin/app.js`: `collectConfigUploads`, metadata nama dan
-  versi file yang diunggah, pemisahan aplikasi dan domain.
-- `node_modules/biz-a-cli/engine/domain/appConfig.js`:
-  `parseConfigForVersion`, `extractConfigVersion`, `parseDomainConfig`,
-  `readConfigRows`.
-- `node_modules/biz-a-cli/engine/domain/applicationConfig.js`:
-  `collectFormTargets`, `resolveDomainLibraryModules`,
-  `buildHardcodedTemplateContent`, `buildPublishBodyFromConfigs`.
-- `node_modules/biz-a-cli/engine/cc/appMenus.js`: pemeriksaan menu dan domain.
-- `ROBYRAJASA/branches/dev/src/config/`: contoh pemisahan aplikasi dan domain.
-- `procurementconfig/`: contoh konfigurasi aplikasi/domain; periksa konsistensi
-  nama dan referensinya sebelum menggunakan contoh tersebut.
-- `procurement/`: implementasi handler yang dirujuk oleh contoh procurement.
-- `.agents/docs/biz-a-control-center-spec-v1.0.md`: acuan desain Control Center;
-  bedakan requirement desain dengan perilaku runtime yang sudah dibuktikan.
+- Gunakan kontrak yang dipublikasikan untuk memeriksa struktur, pemuatan
+  library, dan deploy. [Struktur aplikasi](../../_agent-guide/01-app-structure.md)
+  [Library browser dan effects](../../_agent-guide/02-client-libs-and-effects.md)
+  [Panduan deploy](../../_agent-guide/08-deploy-with-biza.md)
+- Bandingkan metadata, source, dan wiring dengan contoh repo yang sesuai.
+  [ROBYRAJASA](../../ROBYRAJASA/branches/dev/src/config/)
+  [Config Procurement](../../procurementconfig/)
+  [Library Procurement](../../procurement/)

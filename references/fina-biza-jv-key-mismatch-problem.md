@@ -102,12 +102,62 @@ on Spiritia found two local rows with distinct voucher numbers and the same
 `JVID_FINA`, so recovery needs both the FINA journal and the local voucher
 identity.
 
+If verification rejects a previously posted journal, inspect the response
+and field representations before treating it as a number collision. The
+Spiritia verifier accepts a row array or a response with a `data` array.
+It trims padded text and compares timezone-bearing timestamps as calendar
+dates in Asia/Jakarta. Trim voucher numbers during counter scans as well.
+Keep checking the returned FINA `JVID`, the local voucher owner, and the
+journal details. Regression fixtures cover both response shapes, a timestamp
+at midnight WIB, padded values, and rejection when the details differ.
+
 Test a duplicate response after an empty first lookup, successful recovery
 for the matching journal, and rejection when the Biz-A row belongs to
 another record. The lookup and ownership checks were verified against the
 local API. [FINA query](../../Spiritia/v2/lib_qry.js) ·
 [Posting flow](../../Spiritia/v2/lib_cashAdvance.js) ·
 [Regression tests](../../Spiritia/v2/tests/cashAdvance.test.js).
+
+## Editing and deleting a posted advance
+
+A posted Spiritia advance can still have settlement status `Open`. Check the
+settlement link separately from the posting status. Edit targets the existing
+FINA `JVID` and verifies the journal source and type. The FINA edit payload
+omits the existing voucher number and transaction date. In Spiritia v2 the
+posted snapshot in `JV_DATA` is also the base for a pending edit. Store edit
+metadata and changed detail fields in that BLOB, then reconstruct the request
+on retry using the same FINA ID. A FINA rejection restores the original
+snapshot. After FINA confirms, persist the updated snapshot with its confirmed
+revision before finalizing the Biz-A header. If header finalization fails,
+retry that step using the confirmed revision.
+
+For a database with the old edit BLOB, check that legacy edits have finished
+before replacing the dependent triggers and dropping the column. Run the
+upgrade with the script runner set to stop on error. The Firebird fixture
+starts with a pending legacy edit, verifies that the upgrade halts with that
+edit still readable, then verifies the upgrade after the edit is resolved.
+[Upgrade script](<../../Spiritia/v2/sql/01-101226- cash-advance-drop-edit-data.sql>)
+
+For deletion, check the linked FINA header before starting and retain the
+Biz-A row while the outcome is pending. Check by both `JVID` and `JVNUMBER` so a
+matching number under another ID prevents cleanup. For the original target,
+also check source and transaction type. After the delete attempt, verify that
+the FINA lookup is empty before marking the deletion confirmed and removing
+the local master and approval. A lost response followed by a failed read
+leaves the local state pending. A retry can complete local cleanup once the
+lookup confirms absence.
+
+Keep the source locked against a new settlement during either pending
+operation. Spiritia also records the source revision when selecting an advance
+for settlement. The local trigger checks the revision again when the settlement
+link is written, including when an edit finished after the form last read it.
+
+Jest covers retry after a lost response, rejection by FINA, failure after FINA
+confirms but before local finalization, and a stale source revision. Firebird
+2.5 fixtures verify the local guards, transitions, and upgrade. FINA mutations
+on the tenant still require verification. [Edit flow](../../Spiritia/v2/lib_cashAdvance.js),
+[delete flow](../../Spiritia/v2/newJournalVoucherList.js), and
+[regression](../../Spiritia/v2/tests/cashAdvance.test.js).
 
 ## What To Avoid
 

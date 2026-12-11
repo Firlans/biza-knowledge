@@ -80,6 +80,26 @@ first Forex and SUF blocks returned rows on sequential retries. When a block
 times out, replay the same SQL individually to measure its execution. Verify
 browser access from the target tenant separately.
 
+### Migrating mixed block and list requests
+
+When replacing direct `dataService.http.post` calls, read the method in each
+original request. A FINA `/block` request passes its existing SQL string to
+`executeBlock(sql, api)`. A `/list` request passes its existing list query
+object to `queryData(param, api)`. Keep the query builders, arguments, and
+active LAN endpoint when the change is limited to transport. Build the local
+API configuration per request with the FINA index and an empty subdomain.
+
+The Manual Book documents `parse` and `map` as false by default in `queryData`.
+Leave those defaults when the existing report calls `JSON.parse` on
+`response.data` and reads FINA's original column names. Enabling both options
+changes the result to mapped rows and requires updating that consumer.
+
+CAR #7125 covered both methods in the same report. The conversion was checked
+against the original 14 calls in SVN. Unit tests assert the local API target,
+method, and query-builder arguments. LAN access from the target tenant still
+requires a runtime check. See [AR Payment by Collector](../../CAR/arPmtColleForm.js)
+and [the connection tests](../../CAR/test/reportFinaConnection.test.js).
+
 ## Driver lookup example
 
 `Proton/SOForm.js` calls `saveJobOrderDriver` in `Proton/lib_qry.js`. Read duplicates from FINA `EXTENDEDDET` with `EXTENDEDTYPEID = 3`, then save through `json2fina` with `dataModule: 'TExtendedDetDataset'`, `transType: ''`, and `data.master: { extendedtypeid: 3, info1: driverName, info2: driverName }`. The lookup and JO `ITEMRESERVED4` continue to use the driver name from `INFO2`.

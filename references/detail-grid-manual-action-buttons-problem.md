@@ -74,6 +74,22 @@ find the invoice in the current form rows. The regression calls the configured
 button with the cell value and index, then checks the dialog and that its
 result updates the chosen invoice. [Pelunasan form](../../Proton/pelunasanMultiForm.js) · [Regression](../../Proton/tests/pelunasanMulti.test.js)
 
+### Row position can differ from the loaded array
+
+When the cell value contains the correct ID but the action silently returns,
+trace any guard that compares that ID with `rows[index]`. The grid index is a
+rendered position. Resolve the selected record by the cell ID and derive its
+current array index only when needed, for example to restore the scroll position.
+If the ID is missing from the loaded page, stop the action and show feedback.
+Keep the live permission and status check before navigation or mutation.
+
+The Spiritia regression passes a valid `jvid` with a different index and with
+the index omitted. It also checks that an unknown ID never reaches the data
+service. For per-row visibility on the rendered grid, see [List row action DOM
+state](list-row-action-dom-state-problem.md#stable-grid-host-and-row-identity).
+[List](../../Spiritia/v2/newJournalVoucherList.js) and
+[regression](../../Spiritia/v2/tests/cashAdvance.test.js).
+
 ## Implementation Checklist
 
 - Identify whether the visible delete control comes from `props.deleteBtn` or `columns[].buttons`.

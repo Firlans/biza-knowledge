@@ -98,6 +98,18 @@ input each leave that field out of the edit XML.
 - Throw a clear error if `USERGUID` cannot be loaded.
 - Validate `fml2fina` response errors from `res.result?.[0]?.error`, `res.error`, or `res.message` before saving Biz-A records.
 
+## Item No already exists in FINA
+
+The Biz-A item list shows local item mappings. A manually entered Sub Part
+Number can be absent from that list while the same `ITEM.ITEMNO` already
+exists in the configured FINA database. Check the exact number against both
+sources before diagnosing a duplicate response from FINA.
+
+For an existing item the user intends to link, use the form's **Tambah Item
+FINA** lookup. That path loads the existing `ITEM.GUID` and old values for the
+edit payload and saves the Biz-A mapping. Verify the saved mapping separately
+from the FINA item. [BERCA item form](../../BERCA/itemForm.js)
+
 ## Related Files And Patterns
 
 - Example module: `BERCA/itemForm.js`.

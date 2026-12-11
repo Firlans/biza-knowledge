@@ -627,6 +627,19 @@ saja membuka form tambah dan `view`, `edit`, atau `delete` memberi akses ke
 baris list untuk memilih transaksi. Aksi View sendiri memerlukan `view`.
 [Helper dan parser](../../Proton/lib_authorization.js) · [Regresi](../../Proton/tests/pelunasanMulti.test.js)
 
+### Pengingat yang mengikuti akses menu
+
+Jika penerima pengingat ditentukan oleh akses menu klasik, baca entri
+`SYS$UGPRIV.PRIV` untuk grup user dari `SYS$UGMEMBER`. Pengingat Uang Muka
+Spiritia memakai grant `menu: 'Uang Muka'` dengan `access: 'enabled'` dari
+salah satu grup pengguna. Cek grant sebelum membaca data bisnis dan ulangi
+cek saat refresh. Jika grant hilang, kosongkan pengingat yang sebelumnya tampil.
+Hak akses aksi pada form atau list tetap diperiksa oleh modul yang menjalankannya.
+
+[Query dan parser](../../Spiritia/v2/lib_qry.js),
+[Home](../../Spiritia/v2/main.js), dan
+[regresi pencabutan akses](../../Spiritia/v2/tests/reportMenuNumbering.test.js).
+
 ### setControlDataList
 
 Filter data list berdasarkan konfigurasi per user group:
@@ -1304,17 +1317,20 @@ deleteClicked: function (id) {
 ```js
 const progressRef = this.loadingService.start('Memuat data...', 'indeterminate');
 
-someObservable$.pipe(
-    this.catchError(err => {
-        this.loadingService.stop(progressRef);
-        throw err;
-    }),
+const subscription = this.of(null).pipe(
+    this.mergeMap(() => this.f().loadData()),
     this.finalize(() => this.loadingService.stop(progressRef))
 ).subscribe({
-    error: err => this.notificationService.showError(err.message),
-    next: res => { /* success */ }
-})
+    next: data => this.f().applyLoadedData(data),
+    error: error => this.notificationService.showError(error.message),
+});
 ```
+
+Simpan subscription pemuatan di lifecycle form dan lepaskan saat form ditutup.
+`finalize` menghentikan indikator saat Observable selesai, gagal, atau dilepas.
+Siapkan sumber data di dalam pipeline bila penyusunan query bisa gagal secara
+sinkron. Uji bahwa indikator tetap tampil selama respons tertunda dan berhenti
+sekali pada setiap jalur selesai. [Contoh dan regresi](<../../Missi Idea/tests/quotationLifecycle.test.js>)
 
 ### Error Notification
 

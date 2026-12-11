@@ -79,6 +79,27 @@ return this.loadData().pipe(
 )
 ```
 
+## Stable grid host and row identity
+
+If all actions remain visible despite correct guards, inspect the class on the
+rendered grid host. In the Spiritia fixture, adding the mode-specific class to
+`field.className` after the host was rendered left the observer without a
+matching target. Use a class declared on the original field to locate the host.
+Apply visibility after rows render and disconnect the observer when leaving.
+
+Use the row's stable ID to resolve status when rendered positions can differ
+from the loaded array. Spiritia's detail-grid exposes the row ID through
+`rowStyleFn`. The DOM pass finds the matching record, assigns `hidden` and
+`disabled` to the relevant buttons, and uses scoped CSS to honor `hidden`.
+An index fallback is appropriate when the grid renders the loaded rows in the
+same sequence. Check both the row markup and the callback's authorization.
+
+The local DOM fixture covers the original host class, different rendered row
+order, and controls for draft, posted Open, pending, and settled rows. Confirm
+the actual markup and styles on the target tenant before claiming runtime
+verification. [List](../../Spiritia/v2/newJournalVoucherList.js) and
+[regression](../../Spiritia/v2/tests/journalVoucherList.test.js).
+
 ## Implementation Checklist
 
 - Keep `columns[].button[]` declarative: `id`, `caption`, `icon`, `color`, and `onClick`.

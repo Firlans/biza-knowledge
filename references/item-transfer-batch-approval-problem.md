@@ -47,3 +47,25 @@ remainder. Check that the form can correct an incomplete allocation and
 approve again, and verify the saved review and the FINA payload quantities.
 
 [Approval form](<../../Endo Medika/itemTransferRequestForm.js>) · [Domain helpers](<../../Endo Medika/lib_itemTransfer.js>) · [Approval tests](<../../Endo Medika/test/itemTransferApprovalForm.test.js>)
+
+## Warehouse availability and approval quantity
+
+When the warehouse picker shows a dash but the batch picker shows stock,
+check the FINA response before changing the query. An availability column
+lists positive balances even when none of the warehouses can fulfill the
+entire request. The approval flow still checks the chosen batch and quantity.
+
+Compute the displayed Unit 1 total by grouping named batches by warehouse,
+trimmed batch number and expiry date. Sum the positive group balances. This
+matches the batch picker and avoids subtracting a negative balance from an
+unrelated batch. Use the FINA warehouse balance for an item with no named
+batch at that warehouse.
+
+Verify with a batch split of 18 and 48, a separate negative batch, and a
+request of 1,000. The warehouse picker should display 66. Also test a FINA
+response with uppercase keys and a string quantity, a zero balance, and an
+API error. Endo Medica confirmed that the read-only block returned numeric
+strings. Regression tests verified that the display retains positive
+balances below demand.
+
+[Warehouse query](<../../Endo Medika/lib_qry.js>) and [query regression](<../../Endo Medika/test/lib_qryItemTransfer.test.js>).

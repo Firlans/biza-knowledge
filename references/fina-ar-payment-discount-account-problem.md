@@ -9,6 +9,21 @@ amount field carries the invoice aggregate. The account belongs to a child
 row in `ARINVPMT_DISC` linked by `INVPMTID`.
 [Existing POS Sales FML and lookup](<../../MITRA SAPUTRA/posSalesList.js>)
 
+## Discount account choices in Proton
+
+The single-invoice and multi-invoice dialogs both call
+`buildDiscountDialogFields`. Apply account selection rules there so both
+forms use the same FINA lookup. For Proton, the editable **Informasi Diskon**
+account lookup filters `GLACCNT.ACCOUNTTYPE` with `in` and `(10,17,19)`.
+These codes mean Other Current Asset, Revenue, and Expense in the
+[FINA COA mappings](../../Spiritia/Trunk/coaForm.js).
+
+Keep the account lookup disabled with an empty filter in read-only dialogs
+so historical account codes remain eligible for name lookup. Verify the
+filter by opening the dialog through each form in regression tests, and
+check account search and historical display in the target tenant.
+[Shared dialog fields](../../Proton/lib_pelunasan.js)
+
 ## Payload and readback
 
 - On the existing FML create path, give the invoice payment its own ID.

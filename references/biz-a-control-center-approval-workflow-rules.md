@@ -3,6 +3,8 @@
 Gunakan saat menganalisis atau membuat workflow approval, BPM Purchase Request,
 task approver, assignment role, dan hubungan workflow dengan script domain.
 Acuan yang dianalisis: `procurementconfig/PR_BPM.json` dan `procurement/prLib.js`.
+Ikuti kontrak [AGENTS.md](../../AGENTS.md) dan
+[panduan BPM](../../_agent-guide/04-bpm.md) untuk perubahan aplikasi saat ini.
 
 ## 1. Identitas dan cakupan workflow
 
@@ -135,7 +137,14 @@ sesuai proses pengguna dan jaga konsistensinya pada seluruh pemanggil.
 
 ## 5. Hubungan dengan script dan domain config
 
-Jalur custom pada `procurement/prLib.js` yang perlu ditelusuri:
+Bagian ini menjelaskan jalur custom lama pada `procurement/prLib.js` untuk
+membantu penelusuran. Untuk implementasi saat ini, gunakan save v2 untuk
+memulai workflow pada entity yang mendeklarasikannya. Panggil
+`availableTransitions(instanceId, null, entityData)` dan
+`executeTransition(instanceId, transition, null, entityData)` bila handler
+perlu menjalankan aksi dengan role dari sesi terverifikasi.
+
+Urutan pada kode acuan adalah sebagai berikut.
 
 1. Submit menyimpan header/detail dan memperoleh ID detail yang tersimpan.
    Pada jalur submit baru yang diperiksa, helper initiate dipanggil per ID
@@ -175,16 +184,8 @@ Pada pemeriksaan lokal, `validateWorkflow` dari paket terpasang menerima
 maupun `ai`: 8 state, 10 transisi, 3 role, 4 state dengan task, dan 4 terminal.
 Ini bukan bukti bahwa workflow, role, dan library sudah tersedia di server.
 
-Untuk memeriksa definisi dari root repository:
-
-```javascript
-const fs = require('node:fs');
-const workflow = JSON.parse(fs.readFileSync('procurementconfig/PR_BPM.json', 'utf8'));
-import('./node_modules/biz-a-cli/engine/bpm/validateWorkflow.js').then(({ validateWorkflow }) => {
-    console.log(validateWorkflow(workflow));
-    console.log(validateWorkflow(workflow, { profile: 'ai' }));
-});
-```
+Untuk memvalidasi definisi melalui jalur yang didukung, gunakan validator di
+Workflow Studio atau `bpm/workflow/validate` sesuai [panduan BPM](../../_agent-guide/04-bpm.md).
 
 Selain validasi struktur, periksa reachability, tidak adanya outgoing dari
 terminal, assignment task, serta hak tiap role pada setiap state. Pada target,
@@ -197,16 +198,24 @@ Untuk permintaan analisis/update skill, cukup dokumentasikan dan validasi
 lokal; jangan mengubah definisi PR, membuat role user, memulai instance, atau
 melakukan publish ke server.
 
+### Workflow roles pada User Group lama
+
+Jika panel Workflow roles melaporkan bahwa daftar role tidak tersedia,
+cocokkan `dbIndex` sesi dan status publikasi workflow. Bandingkan grup lama
+dan grup baru pada slot yang sama. Pada pengamatan Missi Idea, panel bisa
+menampilkan keempat role di Firebird setelah role tercatat dalam workflow
+terbit, dan pengguna melaporkan gejala pada grup yang dibuat lebih dahulu.
+Penyebab teknis pada grup lama masih belum dikonfirmasi.
+
+Verifikasi pemetaan yang tersimpan dan uji role sesi saat engine menjalankan
+transisi. Daftar role yang terlihat hanya membuktikan kode dapat ditampilkan.
+Periksa pemasangan guard dan data yang dibacanya secara terpisah. [Panduan BPM](../../_agent-guide/04-bpm.md)
+
 ## Referensi implementasi
 
-- `procurementconfig/PR_BPM.json`: definisi acuan yang dianalisis.
-- `procurementconfig/purchaseRequestConfig.js`: UI/config domain PR.
-- `procurement/prLib.js`: initiate instance, role loader, available actions,
-  dan handler eksekusi approval.
-- `node_modules/biz-a-cli/engine/bpm/validateWorkflow.js`: validator definisi.
-- `node_modules/biz-a-cli/engine/bpm/rules.js`: compile, role, terminal, dan task.
-- `node_modules/biz-a-cli/engine/bpm/workflow.js`: save/publish/versioning.
-- `node_modules/biz-a-cli/engine/bpm/workflow-runtime.js`: runtime dan effect.
-- `node_modules/biz-a-cli/engine/cc/configValidate.js`: validasi workflow/domain.
-- `ROBYRAJASA/branches/dev/docs/biz-a-bpm-spec-v1.0.md`: acuan desain BPM;
-  verifikasi kontrak aktual terhadap runtime lokal yang terpasang.
+- Definisi dan UI pada studi kasus Procurement.
+  [PR_BPM.json](../../procurementconfig/PR_BPM.json)
+  [purchaseRequestConfig.js](../../procurementconfig/purchaseRequestConfig.js)
+- Jalur handler lama pada studi kasus tersebut. [prLib.js](../../procurement/prLib.js)
+- Kontrak untuk definisi, publikasi, role terverifikasi, dan eksekusi workflow.
+  [Panduan BPM](../../_agent-guide/04-bpm.md)

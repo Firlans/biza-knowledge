@@ -39,6 +39,27 @@ pengguna menjalankan Search atau Reset. Untuk regresi, jalankan urutan
 dan periksa indeks serta filter yang dipakai query. Uji juga saat list dibuka
 kembali. [List Pelunasan](../../Proton/pelunasanList.js) · [Tes](../../Proton/tests/pelunasanMulti.test.js)
 
+## Callback list berjalan setelah form tujuan terbuka
+
+Jika form tujuan menampilkan `this.f(...).<helper> is not a function` dan
+helper berasal dari template list, telusuri callback subscription yang dimulai
+sebelum navigasi. Respons yang terlambat dapat mencari helper melalui registry
+`this.f()` yang sudah menunjuk ke template form.
+
+Simpan subscription pemuatan awal, termasuk query privilege, dan listener list
+di instance komponen. Lepaskan keduanya sebelum navigasi dari handler list dan
+saat `onDestroy`. Bila list dan form memakai ulang instance yang sama, form
+tujuan dapat melepaskan subscription list yang tertinggal pada `beforeLoadData`.
+Panggil `unsubscribe` pada referensi subscription yang tersimpan saat itu.
+
+Uji dengan respons yang sengaja ditunda. Ganti registry ke form tujuan saat
+respons masih tertunda, termasuk skenario `onDestroy` belum berjalan. Pastikan
+callback lama tidak berjalan dan loading pemuatan list ditutup. Kasus ini
+direproduksi secara lokal pada List Quotation.
+[List](<../../Missi Idea/quotationListForm.js>) ·
+[Form](<../../Missi Idea/quotationForm.js>) ·
+[Regresi](<../../Missi Idea/tests/quotationListForm.test.js>)
+
 ## Mapping Warehouse pada transaksi antargudang
 
 Jika user gudang pemberi memiliki privilege `confirm` tetapi request masuk
@@ -57,6 +78,24 @@ melewati filter gudang. Konfirmasi pengiriman tetap memerlukan privilege
 Uji request keluar, request masuk, request yang melibatkan dua gudang lain,
 mapping kosong, dan akses lintas cabang. Periksa hasil query list serta akses
 detail request masuk. [Regresi list dan detail](<../../Endo Medika/test/itemTransferRequestList.test.js>)
+
+## Filter divisi transaksi sebelum paginasi
+
+Jika dokumen menyimpan divisi saat Submit, pakai divisi tersimpan untuk
+scope list. Untuk draft dan dokumen historis dengan divisi `NULL`, pakai
+mapping pembuat jika hasilnya tepat satu divisi. Gabungkan kedua cabang
+dengan grup filter `OR` di dalam filter `AND` yang sudah memuat status
+dan pencarian. Terapkan di query sebelum batas jumlah baris agar data
+divisi lain tidak menghabiskan jatah hasil. Kasus tanpa mapping atau
+mapping pembuat yang ambigu menghasilkan data kosong untuk cabang
+fallback.
+
+Uji divisi tersimpan yang berbeda dari mapping pembuat saat ini, draft
+dengan satu divisi, pembuat dengan dua divisi, viewer dengan dua divisi,
+dan ID sesi `0`. Gunakan fixture Firebird untuk menguji subquery dan
+fixture list untuk memastikan filter dikirim ulang saat data dimuat.
+[Filter Quotation](<../../Missi Idea/lib_qry.js>) ·
+[Uji list](<../../Missi Idea/tests/quotationListForm.test.js>)
 
 ## Validasi Sebelum Membuka Form
 
