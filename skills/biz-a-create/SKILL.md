@@ -24,7 +24,7 @@ What are you creating?
 Depending on your module type, the appropriate reference docs will load:
 
 ### Creating a Form?
-Loads: **patterns.md (Section 1, 3, 10, 14, 15, 18)**, **form-rules.md**, **creation-checklist.md**, **biz-a.rules.instructions.md**, **pk-field-config.md**
+Loads: **patterns.md (Section 1, 3, 10, 14, 15, 18)**, **.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form**, **creation-checklist.md**, **biz-a.rules.instructions.md**, **.agents/references/forms/rules.md#penanganan-primary-key-dan-diagnosis**
 
 - Standard Biz-A module export (`get = function () { return { ... } }`)
 - Form structure with `model`, `tableName`, `fields`, `functions`
@@ -34,7 +34,7 @@ Loads: **patterns.md (Section 1, 3, 10, 14, 15, 18)**, **form-rules.md**, **crea
 - Primary key field configuration
 
 ### Creating a List?
-Loads: **patterns.md (Section 1, 4, 8, 20, 21)**, **list-rules.md**, **creation-checklist.md**, **biz-a.rules.instructions.md**
+Loads: **patterns.md (Section 1, 4, 8, 20, 21)**, **.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi**, **creation-checklist.md**, **biz-a.rules.instructions.md**
 
 - Standard Biz-A module export
 - List structure with `buttons`, `columns`, `filter`, `order`
@@ -96,7 +96,7 @@ Before declaring complete:
 - [ ] All lifecycle hooks in correct sections
 - [ ] Single async chain → single `subscribe()` (RxJS linear flow)
 - [ ] No defensive null checks on `this.form.get()` (use early return instead)
-- [ ] Code style matches `form-rules.md` / `list-rules.md` / `helper-rules.md`
+- [ ] Code style matches `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form` / `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi` / `helper-rules.md`
 
 ---
 
@@ -115,11 +115,11 @@ Tell me what you created, and I'll:
 | Knowledge | When to Load |
 |-----------|--------------|
 | `patterns.md` | Always (core patterns) |
-| `form-rules.md` | Creating/updating form |
-| `list-rules.md` | Creating/updating list |
+| `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form` | Creating/updating form |
+| `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi` | Creating/updating list |
 | `helper-rules.md` | Creating/updating helper |
 | `creation-checklist.md` | Creating new module |
-| `pk-field-config.md` | Setting up form fields |
+| `.agents/references/forms/rules.md#penanganan-primary-key-dan-diagnosis` | Setting up form fields |
 | `biz-a.rules.instructions.md` | Always (mandatory rules) |
 
 Load other references only when the task signals match, including design-pattern selection above.
@@ -130,14 +130,14 @@ Load other references only when the task signals match, including design-pattern
 
 Gunakan aturan dari doc yang sudah dibaca:
 
-- **Form**: ikuti lifecycle dan style targets dari `form-rules.md`
+- **Form**: ikuti lifecycle dan style targets dari `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form`
   - `beforeLoadData` → setup only, panggil `setDbIndex`
   - `onInit` → mode detection, `preparingData`, aktifkan `listener`
   - `preparingData` → initial/reference data
   - `setDbIndex` → semua `dbIndex` assignment
   - `listener` → `valueChanges` reactive wiring
   - `saveClicked` → payload dan save flow
-- **List**: ikuti struktur dari `list-rules.md`
+- **List**: ikuti struktur dari `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi`
   - `beforeLoadData` → db index, flags
   - `onPipe` → authorization, data scoping, button shaping
   - Action handlers → pendek, navigasi-oriented

@@ -13,8 +13,8 @@ Sebelum memulai, baca dokumen berikut secara berurutan:
 
 1. `.agents/references/pattern-index.md` — index pattern dan urutan referensi
 2. `.agents/references/patterns.md` (fallback: `.agents/references/patterns.md`) — section yang relevan dengan task
-3. `.agents/references/form-rules.md` — jika refactor form
-4. `.agents/references/list-rules.md` — jika refactor list
+3. `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form` — jika refactor form
+4. `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi` — jika refactor list
 5. `.agents/references/helper-rules.md` — jika refactor helper/library
 6. `.agents/references/tdd-rules.md` — wajib untuk semua refactor
 7. `.agents/references/refactor-checklist.md` — checklist wajib
@@ -45,8 +45,8 @@ Ikuti siklus **Red → Green → Refactor** dari `.agents/references/tdd-rules.m
 
 Lakukan refactor terkecil yang aman tanpa mengubah business behavior:
 
-- **Form**: rapikan lifecycle sesuai `form-rules.md` — pindahkan logic ke hook yang benar
-- **List**: rapikan struktur sesuai `list-rules.md`
+- **Form**: rapikan lifecycle sesuai `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form` — pindahkan logic ke hook yang benar
+- **List**: rapikan struktur sesuai `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi`
 - **Helper**: rapikan separation dan naming sesuai `helper-rules.md`
 - Jaga agar refactor **tidak mengubah behavior bisnis**
 - Gunakan `structuredClone` saat menyalin model state

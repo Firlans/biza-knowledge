@@ -8,3 +8,4 @@ config/themes/*
 plans/*
 scripts/install-codex-theme.py
 scripts/install-sidebar-font.py
+/archive/

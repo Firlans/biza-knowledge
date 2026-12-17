@@ -177,7 +177,7 @@ dari `INDEX.md` saat implementasi menyentuh area tersebut. Khususnya:
 - Reuse `useLibrary`; query/data access di `lib_qry` atau library query module,
   dialog di library dialog yang sesuai, dan UI orchestration di form/list.
 - Ambil snapshot form terbaru sebelum mapping/clone/replace model sesuai
-  `form-model-value-sync-problem.md`.
+  [Nilai terbaru hilang atau model form tidak sinkron](forms/troubleshooting.md#nilai-terbaru-hilang-atau-model-form-tidak-sinkron).
 - Resolve fallback runtime dalam body function; pisahkan hasil pemanggilan
   function ke variabel sebelum menjadi argumen function lain.
 - Saat mengubah async, periksa sukses, response bisnis error, transport error,

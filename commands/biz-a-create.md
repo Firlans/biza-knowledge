@@ -13,8 +13,8 @@ Sebelum memulai, baca dokumen berikut secara berurutan:
 
 1. `.agents/references/pattern-index.md` — index pattern dan urutan referensi
 2. `.agents/references/patterns.md` (fallback: `.agents/references/patterns.md`) — section yang relevan dengan task
-3. `.agents/references/form-rules.md` — jika membuat form
-4. `.agents/references/list-rules.md` — jika membuat list
+3. `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form` — jika membuat form
+4. `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi` — jika membuat list
 5. `.agents/references/helper-rules.md` — jika membuat helper/library
 6. `.agents/references/tdd-rules.md` — wajib untuk semua creation
 7. `.agents/references/proton-lifecycle.md` — referensi lifecycle
@@ -49,8 +49,8 @@ Mulai dengan unit test untuk helper/mapper/validation, lalu hasilkan scaffold te
 
 Gunakan aturan dari doc yang sudah dibaca:
 
-- **Form**: ikuti lifecycle dan style targets dari `form-rules.md`
-- **List**: ikuti struktur dari `list-rules.md`
+- **Form**: ikuti lifecycle dan style targets dari `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form`
+- **List**: ikuti struktur dari `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi`
 - **Helper**: ikuti separation dan naming dari `helper-rules.md`
 - **Naming**: `build...`, `apply...`, `normalize...`, `set...`, `load...`, `validation`
 

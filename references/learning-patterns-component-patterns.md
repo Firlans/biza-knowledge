@@ -43,11 +43,11 @@ padanan otomatis hook lifecycle Biz-A.
 2. Periksa helper/config caller dan collision nama saat library atau wrapper
    digabung. Callback pada config harus tetap dapat dipanggil.
 3. Pertahankan nilai input aktif sebelum replace/clone model sesuai
-   [form-model-value-sync-problem.md](form-model-value-sync-problem.md).
+   [forms/troubleshooting.md#nilai-terbaru-hilang-atau-model-form-tidak-sinkron](forms/troubleshooting.md#nilai-terbaru-hilang-atau-model-form-tidak-sinkron).
 4. Verifikasi dua instance, reopen, listener cleanup, serta perubahan data
    yang tidak boleh memicu render atau update loop berulang.
 5. Ikuti [helper-rules.md](helper-rules.md),
-   [form-rules.md](form-rules.md), dan [list-rules.md](list-rules.md) sesuai target.
+   [forms/rules.md#lifecycle-model-dan-tampilan-form](forms/rules.md#lifecycle-model-dan-tampilan-form), dan [lists/rules.md#struktur-filter-aksi-dan-paginasi](lists/rules.md#struktur-filter-aksi-dan-paginasi) sesuai target.
 
 Untuk implementasi React yang benar-benar diminta pengguna, periksa versi dan
 dokumentasi melalui aturan Context7. Referensi ini tidak menetapkan API dari

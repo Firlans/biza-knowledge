@@ -1,11 +1,13 @@
-# Biz-A Control Center: metadata, source domain, dan alur script
+# Aturan Biz-A Control Center
+
+## Metadata, source domain, dan event binding
 
 Gunakan saat membuat atau memeriksa App Config, `APPLICATION_CONFIG`,
 `DOMAIN_CONFIG`, menu domain, dan hubungan script dengan konfigurasi UI.
-Aturan platform mengikuti [AGENTS.md](../../AGENTS.md) dan
-[panduan struktur aplikasi](../../_agent-guide/01-app-structure.md).
+Aturan platform mengikuti [AGENTS.md](../../../AGENTS.md) dan
+[panduan struktur aplikasi](../../../_agent-guide/01-app-structure.md).
 
-## 1. Metadata wajib disertakan
+### 1. Metadata wajib disertakan
 
 Setiap konfigurasi aplikasi dan domain harus menyertakan `metadata` pada object
 yang dikembalikan `get`. Versi aplikasi dan versi domain dibaca dari konfigurasi
@@ -46,7 +48,7 @@ konfigurasi domain yang benar-benar dikirim/disimpan, hasil parsing `get`,
 dan versi domain tersebut. Metadata versi yang terlihat di `application.js`
 saja tidak membuktikan bahwa payload domain sudah lengkap.
 
-## 2. Source mengikuti nama domain yang diunggah
+### 2. Source mengikuti nama domain yang diunggah
 
 `application.domains[key].source` harus sama dengan nama dan versi domain yang
 diunggah pada App Config Biz-A. Periksa record yang benar-benar tersimpan.
@@ -86,7 +88,7 @@ Jika metadata tetap `Master Data Procurement@1.0.0`, penggunaan source
 `masterdata@1.0.0` merupakan ketidakcocokan konfigurasi. Ini temuan terpisah
 dari pembuktian penyebab suatu exception pada browser.
 
-## 3. Analisis cara script bekerja
+### 3. Analisis cara script bekerja
 
 Telusuri hubungan berikut sesuai entry point yang benar-benar dibuka:
 
@@ -104,10 +106,13 @@ Telusuri hubungan berikut sesuai entry point yang benar-benar dibuka:
    yang memicu event. Periksa `args`, termasuk `$ref` dan `$default`, agar
    diketahui nilai apa yang diteruskan ke handler.
 6. **Handler:** nama pada `eventBindings[].handler` mengacu pada deklarasi event
-   di `events`. Handler library seperti
-   `procurement.masterDataLib.onItemCategoryAfterLoadData` mengarah pada fungsi
-   `onItemCategoryAfterLoadData` di library `masterDataLib` milik paket
-   `procurement`.
+   di `events`. Isi `events.<event>.handler` mengikuti pola
+   `<folder>.<file>.<nama function>`. Gunakan nama bundle dari folder unggah,
+   nama file huruf kecil tanpa ekstensi, dan nama fungsi persis seperti yang
+   diekspor. Contoh `libraries.lib_quotationimport.createImportFunctions`
+   menunjuk ke fungsi `createImportFunctions` di
+   `libraries/lib_quotationImport.js`.
+   [Pola handler di skill](../../skills/biz-a-control-center/SKILL.md#pola-handler)
 7. **Library:** pastikan deklarasi `libraries`, fungsi yang diekspor, pemanggilan
    `this.doFunction`, dan paket library yang dimuat di target sesuai. Namespace
    library `procurement` dapat berbeda dari alias domain config `masterdata`.
@@ -128,7 +133,7 @@ Jangan menyimpulkan semua script bekerja hanya karena menu dapat dibuka.
 Tuliskan entry point yang diperiksa, handler yang ditemukan, dependency yang
 diperlukan, input/hasil yang diamati, dan bagian yang belum diverifikasi.
 
-## 4. Batas verifikasi
+### 4. Batas verifikasi
 
 | Pemeriksaan | Bukti yang dihasilkan |
 | --- | --- |
@@ -144,7 +149,43 @@ Laporkan level pemeriksaan secara terpisah. Pemeriksaan lokal tidak memastikan
 bahwa config/library versi yang sama sudah diunggah, schema database tersedia,
 atau eksekusi browser/server berhasil.
 
-### Publish sukses tetapi menu hanya menampilkan Home
+#### Query inisialisasi gagal karena relation tidak ditemukan
+
+Jika pesan dari handler `afterLoadData` memuat HTTP 500 dan `relation ... does
+not exist`, telusuri query yang menghasilkan nama tabel tersebut. Pesan dari
+handler membuktikan jalur masuk sudah mengeksekusi handler sampai ke query
+server. Cocokkan tabel, schema, dan `dbIndex` yang dipakai query dengan target
+publish. Entitas `external: true` tidak membuat tabel saat domain dipublikasikan.
+[Kontrak entitas eksternal](../../../_agent-guide/reference/LIST-ENGINE.md#6-another-systems-table-external-true-layer-2)
+
+Pada Missi Idea, error muncul saat Quotation List membaca
+`QUOTATION_APPROVAL_MEMBER`. Tabel itu adalah prasyarat Mapping Approval dan
+diakses sebelum daftar transaksi dimuat. Model domain `misetting` sekarang
+mendeklarasikan tabel mapping dan member agar publisher menyiapkan skemanya.
+Periksa engine dan skema target sebelum memilih SQL pascapublikasi atau migrasi
+database yang sudah terpasang. Biarkan pembatasan akses tetap berlaku ketika
+query gagal.
+[Model Setting](<../../../Missi Idea/biz-a-domain/config/setting/settingConfig.js>)
+[Query Mapping Approval](<../../../Missi Idea/biz-a-domain/libraries/lib_qry.js>)
+[Prasyarat Missi Idea](<../../../Missi Idea/README.md#task-6924--mapping-approval-berdasarkan-divisi>)
+
+#### ID form dan bentuk hasil queryData
+
+Jika URL form memuat ID tetapi event `afterLoadData` kosong, ambil ID record
+dari `ctx.entityId`. Pada uji Mapping Approval, ID rute yang valid cukup untuk
+memulai pembacaan master dan detail saat event tidak membawa ID.
+[Kontrak binding](../../../_agent-guide/02-client-libs-and-effects.md#5-bindings)
+
+Respons mentah `list` dapat memuat `recordsTotal` dan `data` berupa teks JSON
+dengan nama kolom lengkap `TABLE.COLUMN`. Periksa hasil yang benar-benar
+diterima handler setelah opsi `parse` dan `map` di `queryData`. Bedakan kueri
+kosong, kolom yang gagal dibaca, dan nilai yang ditolak validasi aplikasi.
+Pada Mapping Approval, kueri menemukan baris yang benar. Validasi lama menolak
+kode divisi yang tidak termasuk daftar tetap. Regresi memakai respons mentah
+yang dilaporkan dan mempertahankan kode dari record saat memperbarui member.
+[Pembaca hasil dan handler Mapping Approval](<../../../Missi Idea/biz-a-domain/libraries/approvalmaplib.js>)
+
+#### Publish sukses tetapi menu hanya menampilkan Home
 
 1. Buka record `APPLICATION_CONFIG` dengan versi yang dipublish. Periksa
    `navigation.menus` dan source domain. Gunakan editor Domain Config untuk
@@ -158,16 +199,16 @@ atau eksekusi browser/server berhasil.
    Tes Node dapat membaca getter melalui konteks `node:vm` yang kosong.
 3. Periksa menu dan template yang dihasilkan. Jika `./main` menunjuk ke
    `main`, cocokkan dengan `ui.entryPoints.main` dan `structureRef`, seperti
-   pada [config Insight](../../insightconfig/insightConfig.js). Untuk
+   pada [config Insight](../../../insight/src/config/insightConfig.js). Untuk
    konfirmasi pengiriman, cocokkan waktu status `SUCCESS` dengan log
    upload. `SUCCESS` mencatat penyelesaian publish di server.
 4. Buka list tujuan dengan akun yang sama, lalu cek visibilitas menu. Jika
    list terbuka dan menu hilang, periksa role pada grup atau submenu dan
    mapping User Group. Jika template gagal ditemukan, periksa database dan
    aplikasi yang dimuat sesi browser. Lihat aturan visibilitas menu di
-   [panduan screen v2](../../_agent-guide/reference/V2-SCREEN-AUTHORING.md#39-who-sees-a-record).
+   [panduan screen v2](../../../_agent-guide/reference/V2-SCREEN-AUTHORING.md#39-who-sees-a-record).
 
-### Menu classic dipindahkan ke App Config
+#### Menu classic dipindahkan ke App Config
 
 Periksa setiap `link` terhadap entry point domain yang terdaftar. Pada uji
 Missi Idea dengan CLI `2.3.81-15528`, validator melaporkan `ENTRY_POINT_UNKNOWN`
@@ -176,9 +217,9 @@ Publisher juga membentuk Home bawaan `./main`. Di browser, varian
 `externalUrl` membuka tab baru. Jika perilaku yang diminta adalah tab yang
 sama, pastikan rute internal didukung dan targetnya dapat dibuka melalui
 konfigurasi yang dipublikasikan. Catat hasil validator jika permintaan hanya
-mencakup pemindahan isi file. [Struktur aplikasi](../../_agent-guide/01-app-structure.md)
+mencakup pemindahan isi file. [Struktur aplikasi](../../../_agent-guide/01-app-structure.md)
 
-## 5. Penyebab error FRS/procurement: library belum ditambahkan
+### 5. Penyebab error FRS/procurement: library belum ditambahkan
 
 Pada rekaman percobaan, menu tampil dan pembukaan halaman menampilkan:
 
@@ -192,7 +233,7 @@ Paket `procurement/` memuat library untuk handler `procurement.masterDataLib.*`.
 App Config dan library disiapkan dari folder masing-masing. Jika pengguna
 meminta deploy ke company test, gunakan parameter target lengkap, unggah paket
 library lebih dahulu, lalu verifikasi halaman yang sebelumnya gagal.
-[Panduan deploy](../../_agent-guide/08-deploy-with-biza.md)
+[Panduan deploy](../../../_agent-guide/08-deploy-with-biza.md)
 
 Ketidakcocokan source dan referensi entity yang tidak dideklarasikan tetap
 merupakan temuan konfigurasi terpisah, bukan penyebab error kasus ini yang
@@ -203,13 +244,13 @@ Konfirmasi penyebab pada bagian ini berasal dari pengguna; agent tidak
 menjalankan upload atau uji server ulang saat memperbarui dokumentasi. Jangan
 menganggap setiap error `reading 'id'` pasti memiliki penyebab yang sama.
 
-## Referensi verifikasi
+### Referensi verifikasi
 
 - Gunakan kontrak yang dipublikasikan untuk memeriksa struktur, pemuatan
-  library, dan deploy. [Struktur aplikasi](../../_agent-guide/01-app-structure.md)
-  [Library browser dan effects](../../_agent-guide/02-client-libs-and-effects.md)
-  [Panduan deploy](../../_agent-guide/08-deploy-with-biza.md)
+  library, dan deploy. [Struktur aplikasi](../../../_agent-guide/01-app-structure.md)
+  [Library browser dan effects](../../../_agent-guide/02-client-libs-and-effects.md)
+  [Panduan deploy](../../../_agent-guide/08-deploy-with-biza.md)
 - Bandingkan metadata, source, dan wiring dengan contoh repo yang sesuai.
-  [ROBYRAJASA](../../ROBYRAJASA/branches/dev/src/config/)
-  [Config Procurement](../../procurementconfig/)
-  [Library Procurement](../../procurement/)
+  [ROBYRAJASA](../../../ROBYRAJASA/branches/dev/src/config)
+  [Config Procurement](../../../procurementconfig)
+  [Library Procurement](../../../procurement)

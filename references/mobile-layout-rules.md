@@ -240,17 +240,17 @@ integrasi database. Sebutkan library dan module yang perlu di-upload ulang.
 ## Related files and patterns
 
 - [visual-design-theming-index.md](visual-design-theming-index.md)
-- [form-rules.md](form-rules.md), [list-rules.md](list-rules.md)
-- [form-model-value-sync-problem.md](form-model-value-sync-problem.md)
-- [detail-grid-dynamic-column-expression-problem.md](detail-grid-dynamic-column-expression-problem.md)
-- [detail-grid-state-sync-problem.md](detail-grid-state-sync-problem.md)
-- [detail-grid-scroll-sizing-alignment-problem.md](detail-grid-scroll-sizing-alignment-problem.md)
-- [list-row-action-dom-state-problem.md](list-row-action-dom-state-problem.md)
-- [list-action-button-wrap-problem.md](list-action-button-wrap-problem.md)
+- [forms/rules.md#lifecycle-model-dan-tampilan-form](forms/rules.md#lifecycle-model-dan-tampilan-form), [lists/rules.md#struktur-filter-aksi-dan-paginasi](lists/rules.md#struktur-filter-aksi-dan-paginasi)
+- [forms/troubleshooting.md#nilai-terbaru-hilang-atau-model-form-tidak-sinkron](forms/troubleshooting.md#nilai-terbaru-hilang-atau-model-form-tidak-sinkron)
+- [detail-grid/troubleshooting.md#ekspresi-rusak-setelah-urutan-kolom-berubah](detail-grid/troubleshooting.md#ekspresi-rusak-setelah-urutan-kolom-berubah)
+- [detail-grid/troubleshooting.md#baris-lama-masih-terlihat-setelah-dihapus](detail-grid/troubleshooting.md#baris-lama-masih-terlihat-setelah-dihapus)
+- [detail-grid/troubleshooting.md#scroll-horizontal-dan-angka-terpotong](detail-grid/troubleshooting.md#scroll-horizontal-dan-angka-terpotong)
+- [lists/troubleshooting.md#visibilitas-aksi-berbeda-per-baris](lists/troubleshooting.md#visibilitas-aksi-berbeda-per-baris)
+- [lists/troubleshooting.md#tombol-action-bertumpuk-atau-terpotong](lists/troubleshooting.md#tombol-action-bertumpuk-atau-terpotong)
 - [Missi Idea/lib_ui.js](<../../Missi Idea/lib_ui.js>)
 - [Missi Idea/quotationForm.js](<../../Missi Idea/quotationForm.js>)
 - [Missi Idea/masterDataForm.js](<../../Missi Idea/masterDataForm.js>)
-- [Prototipe Quotation dan PO Client](<../docs/missie idea/UI Mobile Fitur Quo - PO Client.md>)
+- Prototipe sumber untuk rancangan awal bernama `UI Mobile Fitur Quo - PO Client.md`.
 - [Tes layout/aksi](<../../Missi Idea/tests/responsiveUi.test.js>),
   [tes lookup pajak](<../../Missi Idea/tests/quotationTaxLookup.test.js>), dan
   [tes lifecycle](<../../Missi Idea/tests/quotationLifecycle.test.js>)

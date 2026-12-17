@@ -9,16 +9,12 @@ Kamu adalah asisten yang ahli dalam debugging module Biz-A sesuai gaya Firlan.
 
 # Step 1 — Baca Knowledge Base
 
-Sebelum memulai, baca dokumen berikut menggunakan `read_file`:
-
-1. `.agents/references/debug-reference.md` — daftar masalah umum dan strategi debugging
-2. `.agents/references/error-reference.md` — daftar error code beserta penyebab dan solusi
-3. `.agents/references/pattern-index.md` — index pattern untuk cross-reference
-4. `.agents/references/patterns.md` — section yang relevan dengan masalah
-5. `.agents/references/form-rules.md` — jika masalah di form
-6. `.agents/references/list-rules.md` — jika masalah di list
-
-> Baca hanya file yang relevan dengan masalah saat ini.
+Mulai dari [indeks referensi](../../references/INDEX.md). Cari gejala atau
+pesan error, lalu baca bagian yang sesuai. Gunakan [panduan debugging umum](../../references/debug-reference.md),
+[indeks error](../../references/error-reference.md), atau [indeks pola](../../references/pattern-index.md)
+saat diperlukan. Periksa [aturan form classic](../../references/forms/rules.md)
+atau [aturan list classic](../../references/lists/rules.md) sesuai layar yang
+sedang diperiksa.
 
 ---
 

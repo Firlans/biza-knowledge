@@ -1,8 +1,82 @@
-# Rename Used Column Rules
+# Aturan Skema dan Migrasi Database
+
+## Standar skema Biz-A
+
+Use this reference when creating or changing Biz-A database tables, Firebird DDL, migrations, generators, triggers, or primary keys.
+
+### Mandatory Naming
+
+- Table primary key must use Table ID as the PK column: `ID`.
+- Generator name must follow the table name: `<TABLE>_GEN`.
+- Before-insert trigger name must follow the table name: `<TABLE>_BI`.
+- After-insert trigger name must follow the table name: `<TABLE>_AI`.
+
+Use the real table name consistently. If the database stores object names in uppercase, write the generated object names in uppercase too.
+
+### Trigger Timing
+
+- `<TABLE>_BI` means `BEFORE INSERT`.
+- `<TABLE>_AI` means `AFTER INSERT`.
+- Put ID generation in the `BEFORE INSERT` trigger unless an existing module has a stronger local pattern.
+
+### Standard Table Skeleton
+
+```sql
+CREATE TABLE <TABLE> (
+    ID INTEGER NOT NULL,
+    -- other columns here
+    CONSTRAINT PK_<TABLE> PRIMARY KEY (ID)
+);
+
+CREATE GENERATOR <TABLE>_GEN;
+
+SET TERM ^ ;
+
+CREATE OR ALTER TRIGGER <TABLE>_BI FOR <TABLE>
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+    IF (NEW.ID IS NULL) THEN
+        NEW.ID = GEN_ID(<TABLE>_GEN, 1);
+END ^
+
+SET TERM ; ^
+```
+
+Only create `<TABLE>_AI` when there is actual after-insert work to do. Do not create empty triggers.
+
+### Range checks with nullable dates
+
+When adding an optional end date to a schedule table, use the effective end
+date in each comparison if existing records use the start date for both ends.
+For example, compare `COALESCE(END_DATE, START_DATE)` to `START_DATE`.
+Firebird accepts a `CHECK` condition that evaluates to `UNKNOWN`. Comparing a
+nullable end date directly in an `OR` branch can therefore admit an invalid
+same-day time range. On an empty database and an upgraded database, test a
+legacy row with a null end date, a valid overnight schedule, an end date
+before the start date, and reversed times on the same date. See the
+[Spiritia maintenance schema](../../../Spiritia/v2/sql/6919-maintenance-notification.sql).
+
+**Pemeriksaan**
+
+- Use `ID` as the table primary key column.
+- Name the primary key constraint `PK_<TABLE>` unless the target schema already has a stricter convention.
+- Name the generator `<TABLE>_GEN`.
+- Name insert triggers `<TABLE>_BI` and `<TABLE>_AI` according to their timing.
+- Keep Biz-A JavaScript `dataService.genId(...)`, `sendModel`, relation paths, and list action keys aligned with the `ID` primary key.
+- For renaming an existing generator or used primary key, also load the related dependency references below.
+
+**Rujukan**
+
+- [Ganti nama generator Firebird yang direferensikan](troubleshooting.md#ganti-nama-generator-firebird-yang-direferensikan)
+- [Ganti nama kolom dengan dependensi](#ganti-nama-kolom-dengan-dependensi)
+- [Penanganan primary key dan diagnosis](../forms/rules.md#penanganan-primary-key-dan-diagnosis)
+
+## Ganti nama kolom dengan dependensi
 
 Use this reference when a database column must be renamed after it is already used by another table, foreign key, primary key, trigger, query path, list action column, or Biz-A save payload.
 
-## Problem Signal
+**Gejala**
 
 - A column rename is requested for a field that appears in relation paths, for example `SO.SOID` to `SO.ID`.
 - Another table still keeps a foreign key column with the old name, for example `SODET.SOID`.
@@ -11,7 +85,7 @@ Use this reference when a database column must be renamed after it is already us
 - Firebird refuses `ALTER TABLE <TABLE> ALTER <OLD_FIELD> TO <NEW_FIELD>` with a dependency error such as `Column <OLD_FIELD> from table <TABLE> is referenced in <TRIGGER_NAME>`.
 - Firebird verification queries fail with `Column unknown` because the wrong system table was used, for example selecting `RDB$TRIGGER_NAME` from `RDB$RELATION_FIELDS`.
 
-## Root Cause
+**Penyebab**
 
 Renaming only the physical column is not enough. Biz-A uses the column in several layers:
 
@@ -22,7 +96,7 @@ Renaming only the physical column is not enough. Biz-A uses the column in severa
 - save payloads: master table update payload must use the table primary key field expected by `sendModel`
 - detail payloads: detail FK fields may intentionally keep the old column name if the detail table column was not renamed
 
-## Corrected Approach
+**Perbaikan**
 
 Do the rename in two layers: database first, then Biz-A code.
 
@@ -57,7 +131,7 @@ Biz-A code order:
 5. Keep detail FK payloads unchanged when the detail table column was not renamed.
 6. Do not rename FINA fields or report parameters unless the FINA database changed too.
 
-## Implementation Checklist
+**Pemeriksaan**
 
 - Search exact old path first:
 
@@ -125,7 +199,7 @@ WHERE T.RDB$RELATION_NAME = 'SO'
   AND T.RDB$TRIGGER_NAME = 'SO_BI';
 ```
 
-## What To Avoid
+**Batas penerapan**
 
 - Do not blindly replace every `SOID` or `soid`.
 - Do not change detail FK fields if the detail table column remains `SOID`.
@@ -135,12 +209,12 @@ WHERE T.RDB$RELATION_NAME = 'SO'
 - Do not select trigger metadata from `RDB$RELATION_FIELDS`; trigger metadata belongs in `RDB$TRIGGERS`, while table columns belong in `RDB$RELATION_FIELDS`.
 - Do not assume `CREATE OR ALTER TRIGGER` removes an old field dependency before a rename in Firebird 2.5; drop the trigger before renaming the field, then recreate it.
 
-## Related Files And Patterns
+**Rujukan**
 
 - `Endo Medika/migrate/15 JUNI 2026 rename SO SOID to ID.sql`
 - `Endo Medika/lib_qry.js`
 - `Endo Medika/SOList.js`
 - `Endo Medika/SOForm.js`
 - `APL/migrate/17 JUNI 2026.sql`
-- `.agents/references/pk-field-config.md`
-- `.agents/references/biz-a-query-join-depth-problem.md`
+- [Penanganan primary key dan diagnosis](../forms/rules.md#penanganan-primary-key-dan-diagnosis)
+- [Query relation path atau filter bertingkat gagal](../data/troubleshooting.md#query-relation-path-atau-filter-bertingkat-gagal)

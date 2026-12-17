@@ -1,12 +1,16 @@
-# Biz-A Control Center: workflow approval berdasarkan PR_BPM
+# Aturan Workflow Approval BPM
+
+## Deklarasi workflow berdasarkan PR_BPM
+
+Gunakan contoh lokal ini bersama [kontrak BPM](../../../_agent-guide/04-bpm.md).
 
 Gunakan saat menganalisis atau membuat workflow approval, BPM Purchase Request,
 task approver, assignment role, dan hubungan workflow dengan script domain.
 Acuan yang dianalisis: `procurementconfig/PR_BPM.json` dan `procurement/prLib.js`.
-Ikuti kontrak [AGENTS.md](../../AGENTS.md) dan
-[panduan BPM](../../_agent-guide/04-bpm.md) untuk perubahan aplikasi saat ini.
+Ikuti kontrak [AGENTS.md](../../../AGENTS.md) dan
+[panduan BPM](../../../_agent-guide/04-bpm.md) untuk perubahan aplikasi saat ini.
 
-## 1. Identitas dan cakupan workflow
+### 1. Identitas dan cakupan workflow
 
 | Field JSON | Nilai acuan | Makna |
 | --- | --- | --- |
@@ -29,7 +33,7 @@ ke `initiatePurchaseRequestWorkflowInstance`. Jadi setiap detail `pr_det.id`
 memiliki instance sendiri. Jangan memakai `pr.id` atau `instanceId` sebagai
 pengganti ID detail, meskipun semuanya berupa angka.
 
-## 2. State, task, dan pelaku
+### 2. State, task, dan pelaku
 
 | State | Task saat masuk | Assignment |
 | --- | --- | --- |
@@ -56,7 +60,7 @@ mendefinisikan siapa atasan requester atau menjamin keputusan hanya dilakukan
 oleh atasan langsung. Demikian pula role `REQUESTER` tidak otomatis berarti
 user pembuat PR. Periksa pemetaan user/group dan aturan kepemilikan di target.
 
-## 3. Seluruh transisi pada acuan
+### 3. Seluruh transisi pada acuan
 
 Semua transisi menggunakan `triggerType: 'USER_EVENT'`. Setiap baris berikut
 memiliki satu role yang diizinkan dan satu effect `EMIT_EVENT`.
@@ -83,7 +87,7 @@ pada JSON ini; jangan menambahkan jalur tersebut tanpa kebutuhan bisnis.
 Tidak ada transisi keluar dari empat terminal. Semua delapan state dapat
 dicapai dari `PR_SUBMITTED`.
 
-## 4. Bentuk deklarasi untuk workflow baru
+### 4. Bentuk deklarasi untuk workflow baru
 
 Gunakan bentuk JSON flat yang benar-benar dibaca engine lokal. Contoh berikut
 merupakan potongan `transitions`, bukan definisi workflow lengkap:
@@ -135,7 +139,7 @@ Untuk menyusun workflow approval baru:
 Nama dan kode PR pada contoh bukan persyaratan universal. Buat kode baru
 sesuai proses pengguna dan jaga konsistensinya pada seluruh pemanggil.
 
-## 5. Hubungan dengan script dan domain config
+### 5. Hubungan dengan script dan domain config
 
 Bagian ini menjelaskan jalur custom lama pada `procurement/prLib.js` untuk
 membantu penelusuran. Untuk implementasi saat ini, gunakan save v2 untuk
@@ -177,7 +181,7 @@ yang memvalidasi `domain`/`entityType` terhadap `model.entities`, tentukan
 mapping yang sah dan sesuaikan pemanggil secara utuh. Jangan menyalin identitas
 custom tersebut ke domain lain tanpa memeriksa kontrak integrasinya.
 
-## 6. Validasi dan batas hasil analisis
+### 6. Validasi dan batas hasil analisis
 
 Pada pemeriksaan lokal, `validateWorkflow` dari paket terpasang menerima
 `procurementconfig/PR_BPM.json` tanpa error atau warning, baik profil `engine`
@@ -185,7 +189,7 @@ maupun `ai`: 8 state, 10 transisi, 3 role, 4 state dengan task, dan 4 terminal.
 Ini bukan bukti bahwa workflow, role, dan library sudah tersedia di server.
 
 Untuk memvalidasi definisi melalui jalur yang didukung, gunakan validator di
-Workflow Studio atau `bpm/workflow/validate` sesuai [panduan BPM](../../_agent-guide/04-bpm.md).
+Workflow Studio atau `bpm/workflow/validate` sesuai [panduan BPM](../../../_agent-guide/04-bpm.md).
 
 Selain validasi struktur, periksa reachability, tidak adanya outgoing dari
 terminal, assignment task, serta hak tiap role pada setiap state. Pada target,
@@ -198,7 +202,7 @@ Untuk permintaan analisis/update skill, cukup dokumentasikan dan validasi
 lokal; jangan mengubah definisi PR, membuat role user, memulai instance, atau
 melakukan publish ke server.
 
-### Workflow roles pada User Group lama
+#### Workflow roles pada User Group lama
 
 Jika panel Workflow roles melaporkan bahwa daftar role tidak tersedia,
 cocokkan `dbIndex` sesi dan status publikasi workflow. Bandingkan grup lama
@@ -209,13 +213,30 @@ Penyebab teknis pada grup lama masih belum dikonfirmasi.
 
 Verifikasi pemetaan yang tersimpan dan uji role sesi saat engine menjalankan
 transisi. Daftar role yang terlihat hanya membuktikan kode dapat ditampilkan.
-Periksa pemasangan guard dan data yang dibacanya secara terpisah. [Panduan BPM](../../_agent-guide/04-bpm.md)
+Periksa pemasangan guard dan data yang dibacanya secara terpisah. [Panduan BPM](../../../_agent-guide/04-bpm.md)
 
-## Referensi implementasi
+#### Kandidat member berdasarkan Workflow roles
+
+Jika syarat kandidat adalah Workflow roles, ambil anggota `SYS$UGMEMBER`
+dari User Group yang dipetakan di `SYS$BPM_ROLE_GROUP`. Cocokkan `ROLE_CODE`
+dengan role pada definisi workflow terkait. Lookup nama user mengikuti
+database user sesi. Ulangi pemeriksaan kandidat saat Simpan agar pencabutan
+role setelah form dibuka ikut terdeteksi.
+
+Pada Mapping Approval Missi Idea, tes mencocokkan filter kandidat dengan enam
+role pada `MISSI_IDEA_QUOTATION`. Kueri PostgreSQL lokal mencakup user dengan
+role Quotation, grup tanpa role, dan role dari workflow lain. Keberadaan tabel
+dan pemetaan role yang tersimpan tetap perlu diperiksa pada `dbIndex` target.
+BPM mengendalikan transisi Quotation. Guard memeriksa membership divisi yang
+terdaftar untuk record, sesuai tahap dan user yang menjalankan transisi.
+[Definisi workflow](<../../../Missi Idea/biz-a-domain/workflows/QUOTATION_BPM.json>)
+[Kueri kandidat](<../../../Missi Idea/biz-a-domain/libraries/approvalmaplib.js>)
+
+### Referensi implementasi
 
 - Definisi dan UI pada studi kasus Procurement.
-  [PR_BPM.json](../../procurementconfig/PR_BPM.json)
-  [purchaseRequestConfig.js](../../procurementconfig/purchaseRequestConfig.js)
-- Jalur handler lama pada studi kasus tersebut. [prLib.js](../../procurement/prLib.js)
+  [PR_BPM.json](../../../procurementconfig/PR_BPM.json)
+  [purchaseRequestConfig.js](../../../procurementconfig/purchaseRequestConfig.js)
+- Jalur handler lama pada studi kasus tersebut. [prLib.js](../../../procurement/prLib.js)
 - Kontrak untuk definisi, publikasi, role terverifikasi, dan eksekusi workflow.
-  [Panduan BPM](../../_agent-guide/04-bpm.md)
+  [Panduan BPM](../../../_agent-guide/04-bpm.md)

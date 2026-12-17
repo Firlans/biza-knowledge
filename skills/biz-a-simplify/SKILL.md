@@ -29,8 +29,8 @@ What are you simplifying?
 Always loads: **patterns.md (Section 2, 8, 11, 14, 15)**, **helper-rules.md**, **biz-a.rules.instructions.md**
 
 Additional loads based on target:
-- **Form simplification**: **form-rules.md**
-- **List simplification**: **list-rules.md**
+- **Form simplification**: **.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form**
+- **List simplification**: **.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi**
 - **Async/RxJS issues**: **patterns.md (Section 14, 15)**
 - **Dialog extraction**: **patterns.md (Section 11)**
 
@@ -241,8 +241,8 @@ Tell me what you simplified, and I'll:
 | Knowledge | When to Load |
 |-----------|--------------|
 | `patterns.md (Section 2, 8, 11, 14, 15)` | Always (core patterns) |
-| `form-rules.md` | Simplifying form |
-| `list-rules.md` | Simplifying list |
+| `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form` | Simplifying form |
+| `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi` | Simplifying list |
 | `helper-rules.md` | Simplifying helper |
 | `biz-a.rules.instructions.md` | Always (mandatory rules) |
 

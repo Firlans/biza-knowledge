@@ -89,5 +89,5 @@ return isFilled ? value : '';
 
 - `Proton/quotationForm.js`: `visible_column` selection-list and unit custom column definitions.
 - `Proton/lib_template.js`: quotation print unit table column rendering.
-- `.agents/references/detail-grid-dynamic-column-expression-problem.md`: use for dynamic detail-grid expressions by column key or class marker.
-- `.agents/references/repeat-fieldgroup-manipulation-problem.md`: use when custom columns are added to repeat row field groups.
+- [Ekspresi rusak setelah urutan kolom berubah](detail-grid/troubleshooting.md#ekspresi-rusak-setelah-urutan-kolom-berubah): use for dynamic detail-grid expressions by column key or class marker.
+- [Perubahan field dinamis pada repeat Formly](forms/troubleshooting.md#perubahan-field-dinamis-pada-repeat-formly): use when custom columns are added to repeat row field groups.

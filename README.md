@@ -6,13 +6,13 @@ Semua materi AI yang dipelihara pengguna berada di folder ini.
 |---|---|
 | `skills/` | Skill pengguna, termasuk Biz-A, OpenProject Reader, Context7, PDF, dan penanda lock-changes yang deprecated |
 | `rules/` | Rules Biz-A dan aturan eksekusi Codex di `exec/` |
-| `references/` | Referensi aktif, indeks trigger, patterns, dan aturan TDD |
+| `references/` | [Indeks referensi aktif](references/INDEX.md) dan [pola pengelolaannya](references/reference-organization-pattern.md) |
 | `docs/` | Manual, spesifikasi, dan dokumen pendukung yang sebelumnya di `.github/doc/` |
 | `agents/` | Definisi agent yang dipelihara |
 | `commands/` | Sumber command Claude dan perintah chat `close` untuk Codex |
 | `instructions/` | Instruksi proyek dan prosedur Context7 |
 | `config/` | Contoh konfigurasi MCP; konfigurasi asli di `private/` diabaikan Git |
-| `archive/claude-references/` | Versi referensi Claude yang berbeda dari referensi aktif |
+| `archive/` | Naskah historis, termasuk referensi sebelum pemadatan di `archive/references/` |
 | `scripts/` | Sinkronisasi entrypoint native aplikasi |
 | `hooks/` | Hook Codex pembaca rules sebelum prompt, perintah terminal, dan edit file |
 

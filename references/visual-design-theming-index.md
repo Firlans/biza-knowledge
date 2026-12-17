@@ -71,13 +71,13 @@ mode, profile device, serta migrasi Material sulit dirawat.
 - `mobile-layout-rules.md` untuk layout mobile dari prototipe, header/filter,
   pasangan tanggal, kartu master/list dengan ikon serta deskripsi, kolom/aksi
   native yang hilang, dan verifikasi DOM serta lifecycle helper UI.
-- `detail-grid-table-header-layout-problem.md` untuk header tabel overlap,
+- [Header bertumpuk atau terpotong](detail-grid/troubleshooting.md#header-bertumpuk-atau-terpotong) untuk header tabel overlap,
   terpotong, atau tidak sejajar.
-- `detail-grid-scroll-sizing-alignment-problem.md` untuk lebar kolom, nowrap,
+- [Scroll horizontal dan angka terpotong](detail-grid/troubleshooting.md#scroll-horizontal-dan-angka-terpotong) untuk lebar kolom, nowrap,
   horizontal scroll, angka terpotong, dan alignment cell.
-- `detail-grid-column-style-problem.md` untuk styling visual kolom detail-grid.
-- `list-action-button-wrap-problem.md` untuk tombol action yang bertumpuk.
-- `formly-list-inline-field-table-problem.md` untuk layout field di samping
+- [Warna dan garis pembatas kolom](detail-grid/troubleshooting.md#warna-dan-garis-pembatas-kolom) untuk styling visual kolom detail-grid.
+- [Tombol Action bertumpuk atau terpotong](lists/troubleshooting.md#tombol-action-bertumpuk-atau-terpotong) untuk tombol action yang bertumpuk.
+- [Field inline di samping tabel list](lists/troubleshooting.md#field-inline-di-samping-tabel-list) untuk layout field di samping
   tabel list.
 
 ## Verification

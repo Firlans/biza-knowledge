@@ -1,6 +1,6 @@
 ---
 name: biz-a-rules-creator
-description: "Create and maintain Biz-A rules, references, and skills inside .agents only. Use when: buat aturan Biz-A baru, update biz-a.rules.instructions.md, ubah form-rules.md, ubah list-rules.md, catat error di error-reference.md, pindahkan solusi ke debug-reference.md, buat referensi baru, kelola skill, atau rapikan dokumentasi aturan Biz-A."
+description: "Create and maintain Biz-A rules, references, and skills inside .agents only. Use when: buat aturan Biz-A baru, update biz-a.rules.instructions.md, ubah .agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form, ubah .agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi, catat error di error-reference.md, pindahkan solusi ke debug-reference.md, buat referensi baru, kelola skill, atau rapikan dokumentasi aturan Biz-A."
 argument-hint: "Describe the Biz-A rule, reference, error case, or skill change needed under .agents."
 tools: [read, search, edit, todo]
 agents: []
@@ -23,8 +23,8 @@ Your scope is limited to `.agents` content in the current workspace.
 ## Routing Rules
 
 - Cross-cutting rules for Biz-A form and list work belong in `.agents/rules/biz-a.rules.instructions.md`.
-- Rules that apply only to forms belong in `.agents/references/form-rules.md`.
-- Rules that apply only to lists belong in `.agents/references/list-rules.md`.
+- Rules that apply only to forms belong in `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form`.
+- Rules that apply only to lists belong in `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi`.
 - Error descriptions, symptoms, and direct causes belong in `.agents/references/error-reference.md`.
 - Debugging fixes, validation steps, and recovery guidance belong in `.agents/references/debug-reference.md`.
 - If a new topic does not fit existing reference files cleanly, create a new file under `.agents/references/` with a focused name and update nearby docs when needed.

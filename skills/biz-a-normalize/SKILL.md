@@ -15,11 +15,11 @@ Always read:
 - `.agents/references/biz-a-normalize-pattern-rules.md`
 
 If editing forms, also read:
-- `.agents/references/form-rules.md`
-- `.agents/references/pk-field-config.md`
+- `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form`
+- `.agents/references/forms/rules.md#penanganan-primary-key-dan-diagnosis`
 
 If editing lists, also read:
-- `.agents/references/list-rules.md`
+- `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi`
 
 If the task touches a known local problem signal, read the matching problem reference from `.agents/references/` before broad repo search.
 

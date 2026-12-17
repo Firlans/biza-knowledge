@@ -22,7 +22,7 @@ What are you refactoring?
 ## Step 2 — Load Relevant Knowledge Base (Smart Load)
 
 ### Refactoring a Form?
-Loads: **patterns.md (Section 1, 3, 10, 14, 15, 18)**, **form-rules.md**, **refactor-checklist.md**, **biz-a.rules.instructions.md**, **pk-field-config.md**
+Loads: **patterns.md (Section 1, 3, 10, 14, 15, 18)**, **.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form**, **refactor-checklist.md**, **biz-a.rules.instructions.md**, **.agents/references/forms/rules.md#penanganan-primary-key-dan-diagnosis**
 
 - Lifecycle separation: `beforeLoadData`, `onInit`, `preparingData`, `setDbIndex`, `listener`, `saveClicked`
 - Field and model configuration
@@ -31,7 +31,7 @@ Loads: **patterns.md (Section 1, 3, 10, 14, 15, 18)**, **form-rules.md**, **refa
 - RxJS linear flow (no nested subscribe)
 
 ### Refactoring a List?
-Loads: **patterns.md (Section 1, 4, 8, 20, 21)**, **list-rules.md**, **refactor-checklist.md**, **biz-a.rules.instructions.md**
+Loads: **patterns.md (Section 1, 4, 8, 20, 21)**, **.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi**, **refactor-checklist.md**, **biz-a.rules.instructions.md**
 
 - List structure and configuration
 - Authorization & data filtering via `onPipe`
@@ -120,7 +120,7 @@ Before declaring complete:
 - [ ] Single async chain → single `subscribe()`
 - [ ] No defensive null checks on `this.form.get()`
 - [ ] Primary key fields properly configured
-- [ ] Code style matches `form-rules.md` / `list-rules.md` / `helper-rules.md`
+- [ ] Code style matches `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form` / `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi` / `helper-rules.md`
 - [ ] No dead code or unused functions
 - [ ] Naming follows Biz-A conventions
 
@@ -140,17 +140,17 @@ Tell me what you refactored, and I'll:
 | Knowledge | When to Load |
 |-----------|--------------|
 | `patterns.md` | Always (core patterns) |
-| `form-rules.md` | Refactoring form |
-| `list-rules.md` | Refactoring list |
+| `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form` | Refactoring form |
+| `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi` | Refactoring list |
 | `helper-rules.md` | Refactoring helper |
 | `refactor-checklist.md` | Refactoring any module |
-| `pk-field-config.md` | Form field configuration issues |
+| `.agents/references/forms/rules.md#penanganan-primary-key-dan-diagnosis` | Form field configuration issues |
 | `biz-a.rules.instructions.md` | Always (mandatory rules) |
 
 Load other references only when the task signals match, including design-pattern recognition above.
 
 ### Form
-- Rapikan lifecycle sesuai `form-rules.md`:
+- Rapikan lifecycle sesuai `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form`:
   - `beforeLoadData` → setup only, panggil `setDbIndex`
   - `onInit` → mode detection, `preparingData`, aktifkan `listener`
   - `preparingData` → initial/reference data
@@ -162,7 +162,7 @@ Load other references only when the task signals match, including design-pattern
 - Gunakan `structuredClone` saat menyalin model state
 
 ### List
-- Rapikan struktur sesuai `list-rules.md`
+- Rapikan struktur sesuai `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi`
 - `buttons`, `columns`, `filter`, `order` dekat module root
 - Authorization + data scoping di `onPipe`
 - Button handlers pendek, navigasi-oriented

@@ -11,7 +11,7 @@ applyTo: "**/*.js"
 - Untuk penambahan/penyimpanan data ke database Biz-A, gunakan `dataService.sendModel(...)` dan validasi `response.error` sebelum jalur sukses.
 - Untuk penambahan/penyimpanan data ke FINA (termasuk master lookup), gunakan `dataService.json2fina(...)` dan validasi `response.error` serta `response.result?.[0]?.error` sebelum jalur sukses. Jangan gunakan `sendModel` untuk menulis ke FINA; ORM Biz-A mengasumsikan kolom `ID`, sedangkan tabel FINA dapat memakai primary key berbeda seperti `EXTENDEDDETID`.
 - `dataService.executeBlock(...)` hanya digunakan untuk SELECT/read-only. Jangan gunakan untuk INSERT, UPDATE, DELETE, DDL, atau prosedur/function yang mengubah data maupun generator. Gunakan `dataService.genId(...)` untuk alokasi ID.
-- Sebelum mengubah alur tambah/simpan record atau pemakaian `executeBlock`, baca `.agents/references/sendmodel-write-executeblock-select-rules.md`.
+- Sebelum mengubah alur tambah/simpan record atau pemakaian `executeBlock`, baca `.agents/references/data/rules.md#pemilihan-api-baca-dan-tulis`.
 - Pertahankan integrasi FINA yang memang sudah memakai `fml2fina`; jangan mengganti jalur penulisan resmi FINA dengan SQL mutasi melalui `executeBlock`.
 
 ## Required reference loading
@@ -21,15 +21,15 @@ applyTo: "**/*.js"
   task, error, atau pattern yang sedang dikerjakan. Load hanya file yang match.
 - Jika mengubah penomoran menu Spiritia, pemuatan `main` sebagai library,
   pemanggilan `onInit` lintas halaman, atau observer DOM menu yang berulang,
-  baca `.agents/references/spiritia-report-menu-lifecycle-problem.md` sebelum
+  baca `.agents/references/reports/troubleshooting.md#penomoran-submenu-laporan-hilang-setelah-navigasi` sebelum
   mencari pola lain di repo.
 - Jika task menyentuh Biz-A Control Center, App Config, metadata aplikasi/domain,
   penamaan source domain yang diunggah, atau analisis wiring script domain, baca
-  `.agents/references/biz-a-control-center-config-rules.md`.
+  `.agents/references/control-center/rules.md#metadata-source-domain-dan-event-binding`.
   Pisahkan temuan konfigurasi dari penyebab error runtime yang belum terbukti.
 - Jika task membuat atau menganalisis workflow approval BPM, `PR_BPM.json`,
   state/transisi, role approver, atau assignment task, baca
-  `.agents/references/biz-a-control-center-approval-workflow-rules.md`.
+  `.agents/references/workflow/rules.md#deklarasi-workflow-berdasarkan-pr_bpm`.
   Bedakan ID header/detail dari ID instance dan validasi lokal dari hasil runtime.
 - Jika task meminta tampilan lebih baik, theming, visual consistency, spacing,
   typography, alignment, density, responsivitas profile, light/dark, migrasi
@@ -41,36 +41,36 @@ applyTo: "**/*.js"
   `.agents/references/mobile-layout-rules.md` sebelum pencarian
   repo yang lebih luas. Pertahankan kontrol/authorization asli, verifikasi
   pemetaan kolom serta ID baris, dan bedakan hasil fixture dari runtime target.
-- Jika task menyentuh file form, load `form-rules.md` dan `pk-field-config.md`.
+- Jika task menyentuh file form classic, baca `.agents/references/forms/rules.md`.
 - Jika input terbaru hilang setelah dialog/action, `this.form.value` berbeda
   dari `this.model`, atau kode akan clone/replace model pada form aktif, load
-  `.agents/references/form-model-value-sync-problem.md`.
+  `.agents/references/forms/troubleshooting.md#nilai-terbaru-hilang-atau-model-form-tidak-sinkron`.
 - Jika detail-grid tanggal kosong menampilkan `Invalid Date` atau `sendModel`
   gagal dengan Firebird `conversion error from string` pada kolom `DATE`, load
-  `.agents/references/biz-a-date-conversion-invalid-date-problem.md`.
-- Jika task menyentuh file list, load `list-rules.md`.
+  `.agents/references/data/troubleshooting.md#konversi-tanggal-sebelum-penyimpanan`.
+- Jika task menyentuh file list classic, baca `.agents/references/lists/rules.md`.
 - Jika task menyentuh custom table columns, print table columns, atau field
   seperti `visible_column`, load
   `.agents/references/table-custom-column-flexible-rules.md`.
 - Jika task menyentuh horizontal scroll detail-grid, tabel keluar frame,
   kolom nowrap, angka/money terpotong, sizing kolom dengan `rem`, atau
   centering isi kolom flex, load
-  `.agents/references/detail-grid-scroll-sizing-alignment-problem.md`.
+  `.agents/references/detail-grid/troubleshooting.md#scroll-horizontal-dan-angka-terpotong`.
 - Jika task menyentuh field inline di samping table Formly/Biz-A list,
   wrapper table list, selector `body > app-root > app-list > div > table`,
   atau root `fields` pada list, load
-  `.agents/references/formly-list-inline-field-table-problem.md`.
+  `.agents/references/lists/troubleshooting.md#field-inline-di-samping-tabel-list`.
 - Jika task menyentuh attachment file, kolom BLOB PDF/image, `input-file`,
   `updateImg`, `btoa`, atau error attachment seperti `n.map is not a function`
   dan `Bad control character in string literal`, load
-  `.agents/references/attachment-blob-querydata-problem.md`.
+  `.agents/references/attachments/troubleshooting.md#blob-pemilihan-file-dan-preview-lampiran`.
 - Jika task menyentuh `previewTemplateFina`, template print yang dipilih/disimpan,
   `templateid`, preview Print/Close Biz-A, jsPDF, ukuran Letter/Half Letter,
   orientasi atau fit-to-paper, load
-  `.agents/references/fina-template-print-selection-problem.md`.
+  `.agents/references/reports/troubleshooting.md#pilihan-template-dan-hasil-cetak-fina`.
 - Jika unduhan Excel meminta recovery, muncul `We found a problem with some
   content`, atau ekspor memakai SheetJS/ExcelJS untuk pewarnaan header, load
-  `.agents/references/excel-export-ooxml-recovery-problem.md`
+  `.agents/references/reports/troubleshooting.md#excel-meminta-recovery-saat-membuka-hasil-ekspor`
   sebelum pencarian repo yang lebih luas. Periksa XML file akhir dan bedakan
   round trip library dari pembukaan normal di Microsoft Excel.
 - Jika tidak ada reference yang cocok di INDEX.md, cari contoh lokal di repo
@@ -119,7 +119,7 @@ hydrateUnitsLookups: function (units, locationId) {
 
 ## Biz-A query join depth limit
 
-- Query join-depth details are documented in `.agents/references/biz-a-query-join-depth-problem.md`.
+- Query join-depth details are documented in `.agents/references/data/troubleshooting.md#query-relation-path-atau-filter-bertingkat-gagal`.
 - Keep `columns[].data` and `filter[].column` paths short, split long joins into smaller queries, and never introduce queries against tables that do not exist in the deployed schema.
 
 ## structuredClone only for model data
@@ -131,8 +131,7 @@ hydrateUnitsLookups: function (units, locationId) {
 
 ## Form-specific model and primary-key rules
 
-- Detail rule untuk `model` / `initModel` defaults pada form ada di `.agents/references/form-rules.md`.
-- Detail rule untuk primary key rendering pada form ada di `.agents/references/form-rules.md` dan `.agents/references/pk-field-config.md`.
+- Detail default `model` / `initModel` dan rendering primary key ada di `.agents/references/forms/rules.md`.
 - Untuk list files, tetap pakai prinsip yang sama: hindari `model` / `initModel` assignment yang tidak memberi meaningful default.
 
 ## Synchronize active form values before model replacement
@@ -151,7 +150,7 @@ const currentModel = {
 - Use the synchronized snapshot as the source for the next model state so a
   dialog, step change, lookup, repeat update, or detail-grid refresh cannot
   restore stale model values over recent user input.
-- See `.agents/references/form-model-value-sync-problem.md` for
+- See `.agents/references/forms/troubleshooting.md#nilai-terbaru-hilang-atau-model-form-tidak-sinkron` for
   the full checklist and regression-test pattern.
 
 ## No nested function calls in parameters

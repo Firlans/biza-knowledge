@@ -60,6 +60,6 @@ When those responsibilities stay in one file, every future change has to patch s
 ## Related References
 
 - `.agents/references/helper-rules.md`
-- `.agents/references/form-rules.md`
-- `.agents/references/list-rules.md`
+- [Lifecycle, model, dan tampilan form](forms/rules.md#lifecycle-model-dan-tampilan-form)
+- [Struktur, filter, aksi, dan paginasi](lists/rules.md#struktur-filter-aksi-dan-paginasi)
 - `.agents/references/refactor-checklist.md`

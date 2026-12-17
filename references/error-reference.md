@@ -69,7 +69,7 @@ this.model.items = detailRows;
 
 **Penyebab**: Nilai dari kontrol tanggal atau `queryData` diteruskan ke kolom Firebird `DATE` tanpa normalisasi. Sufiks waktu `00:00:00:000` tidak cocok untuk payload `DATE`.
 
-**Solusi**: Normalisasi semua tanggal header dan detail yang menuju kolom `DATE` menjadi `YYYY-MM-DD` sebelum `sendModel`. Tolak nilai kosong atau `Invalid Date` pada baris yang disimpan. Lihat `biz-a-date-conversion-invalid-date-problem.md`.
+**Solusi**: Normalisasi semua tanggal header dan detail yang menuju kolom `DATE` menjadi `YYYY-MM-DD` sebelum `sendModel`. Tolak nilai kosong atau `Invalid Date` pada baris yang disimpan. Lihat [Konversi tanggal sebelum penyimpanan](data/troubleshooting.md#konversi-tanggal-sebelum-penyimpanan).
 
 ---
 

@@ -1,10 +1,12 @@
-# Item Transfer Batch Approval Problem
+# Troubleshooting Workflow
+
+## Saldo batch, sisa permintaan, dan retry Item Transfer
 
 Use this reference when a batch picker shows stock that another approval row
 already allocated, a split row shows Qty Request 0, or approval still asks for
 a reason after the approver enters one on the remainder.
 
-## Batch availability
+### Batch availability
 
 - FINA returns warehouse stock in Unit 1. For each picker option, subtract
   quantities allocated on other active rows for the same item, batch number,
@@ -15,7 +17,7 @@ a reason after the approver enters one on the remainder.
   down to the approval unit. The balance displayed in the picker already
   includes the subtraction.
 
-## Remainders and approval reasons
+### Remainders and approval reasons
 
 - Group splits by the original request detail ID. In Endo Medika, the
   `APPROVAL_ITEM_KEY` for a new split carries the origin and a unique suffix.
@@ -34,7 +36,7 @@ a reason after the approver enters one on the remainder.
   still needs an allocation note. Keep that automatic note distinct from a
   user reason for reducing the total.
 
-## Retry and verification
+### Retry and verification
 
 Stop loading, update the model to clear the busy state, and restore batch and
 approval actions before showing a validation error. Keep the FINA retry
@@ -46,9 +48,9 @@ reduced remainder, a zero-quantity remainder with a reason, and a removed
 remainder. Check that the form can correct an incomplete allocation and
 approve again, and verify the saved review and the FINA payload quantities.
 
-[Approval form](<../../Endo Medika/itemTransferRequestForm.js>) · [Domain helpers](<../../Endo Medika/lib_itemTransfer.js>) · [Approval tests](<../../Endo Medika/test/itemTransferApprovalForm.test.js>)
+[Approval form](<../../../Endo Medika/itemTransferRequestForm.js>) · [Domain helpers](<../../../Endo Medika/lib_itemTransfer.js>) · [Approval tests](<../../../Endo Medika/test/itemTransferApprovalForm.test.js>)
 
-## Warehouse availability and approval quantity
+### Warehouse availability and approval quantity
 
 When the warehouse picker shows a dash but the batch picker shows stock,
 check the FINA response before changing the query. An availability column
@@ -68,4 +70,4 @@ API error. Endo Medica confirmed that the read-only block returned numeric
 strings. Regression tests verified that the display retains positive
 balances below demand.
 
-[Warehouse query](<../../Endo Medika/lib_qry.js>) and [query regression](<../../Endo Medika/test/lib_qryItemTransfer.test.js>).
+[Warehouse query](<../../../Endo Medika/lib_qry.js>) and [query regression](<../../../Endo Medika/test/lib_qryItemTransfer.test.js>).

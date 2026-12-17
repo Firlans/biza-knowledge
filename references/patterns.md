@@ -421,7 +421,7 @@ Untuk query kompleks yang tidak bisa dilakukan via `queryData`, gunakan `execute
 DELETE, DDL, atau prosedur/function yang mengubah data/generator. Penambahan dan
 penyimpanan data Biz-A memakai `sendModel`; data FINA memakai `json2fina`.
 Alokasi ID Biz-A memakai `genId` bila diperlukan; ID FINA dikelola dataset FINA.
-Lihat `sendmodel-write-executeblock-select-rules.md`.
+Lihat [Pemilihan API baca dan tulis](data/rules.md#pemilihan-api-baca-dan-tulis).
 
 ### setSql Helper
 

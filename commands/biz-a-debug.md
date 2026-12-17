@@ -14,8 +14,8 @@ Sebelum memulai, baca dokumen berikut:
 1. `.agents/references/debug-reference.md` — daftar masalah umum dan strategi debugging
 2. `.agents/references/pattern-index.md` — index pattern untuk cross-reference
 3. `.agents/references/patterns.md` (fallback: `.agents/references/patterns.md`) — section yang relevan dengan masalah
-4. `.agents/references/form-rules.md` — jika masalah di form
-5. `.agents/references/list-rules.md` — jika masalah di list
+4. `.agents/references/forms/rules.md#lifecycle-model-dan-tampilan-form` — jika masalah di form
+5. `.agents/references/lists/rules.md#struktur-filter-aksi-dan-paginasi` — jika masalah di list
 
 ---
 
